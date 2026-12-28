@@ -115,6 +115,7 @@ class _CampaignRegistrationScreenState
       location: _locationController.text,
       maxVolunteers: parsedGoal,
       description: _descriptionController.text,
+      scheduledDate: _selectedDate,
       hostName: widget.hostName,
     );
 

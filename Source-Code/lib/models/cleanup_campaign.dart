@@ -32,6 +32,7 @@ class CleanupCampaign {
     required this.joinedCount,
     required this.maxVolunteers,
     this.description = '',
+    this.scheduledDate,
     this.isFeatured = false,
     this.isJoined = false,
     this.isBookmarked = false,
@@ -47,6 +48,7 @@ class CleanupCampaign {
   final int joinedCount;
   final int maxVolunteers;
   final String description;
+  final DateTime? scheduledDate;
   final bool isFeatured;
   final bool isJoined;
   final bool isBookmarked;
@@ -69,6 +71,7 @@ class CleanupCampaign {
     int? joinedCount,
     int? maxVolunteers,
     String? description,
+    DateTime? scheduledDate,
     bool? isFeatured,
     bool? isJoined,
     bool? isBookmarked,
@@ -84,6 +87,7 @@ class CleanupCampaign {
       joinedCount: joinedCount ?? this.joinedCount,
       maxVolunteers: maxVolunteers ?? this.maxVolunteers,
       description: description ?? this.description,
+      scheduledDate: scheduledDate ?? this.scheduledDate,
       isFeatured: isFeatured ?? this.isFeatured,
       isJoined: isJoined ?? this.isJoined,
       isBookmarked: isBookmarked ?? this.isBookmarked,
@@ -101,6 +105,7 @@ class CleanupCampaign {
         'joinedCount': joinedCount,
         'maxVolunteers': maxVolunteers,
         'description': description,
+        'scheduledDate': scheduledDate?.toIso8601String(),
         'isFeatured': isFeatured,
         'isJoined': isJoined,
         'isBookmarked': isBookmarked,
@@ -118,6 +123,9 @@ class CleanupCampaign {
       joinedCount: json['joinedCount'] as int? ?? 0,
       maxVolunteers: json['maxVolunteers'] as int? ?? 25,
       description: json['description'] as String? ?? '',
+      scheduledDate: json['scheduledDate'] is String
+          ? DateTime.tryParse(json['scheduledDate'] as String)
+          : null,
       isFeatured: json['isFeatured'] as bool? ?? false,
       isJoined: json['isJoined'] as bool? ?? false,
       isBookmarked: json['isBookmarked'] as bool? ?? false,

@@ -22,6 +22,7 @@ class HomeScreen extends StatefulWidget {
     required this.onRegisterVolunteer,
     required this.onOpenDetails,
     required this.onOpenTab,
+    this.onOpenSchedule,
   });
 
   final CampaignService campaignService;
@@ -30,6 +31,7 @@ class HomeScreen extends StatefulWidget {
   final VoidCallback onRegisterVolunteer;
   final ValueChanged<CleanupCampaign> onOpenDetails;
   final ValueChanged<int> onOpenTab;
+  final VoidCallback? onOpenSchedule;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -158,6 +160,12 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
             actions: [
+              if (widget.onOpenSchedule != null)
+                IconButton(
+                  tooltip: 'Cleanup Schedule',
+                  onPressed: widget.onOpenSchedule,
+                  icon: const Icon(Icons.calendar_month_outlined),
+                ),
               IconButton(
                 tooltip: 'Notifications',
                 onPressed: () {

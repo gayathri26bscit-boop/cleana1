@@ -213,6 +213,7 @@ class CampaignService extends ChangeNotifier {
     required String hostName,
     String? location,
     String description = '',
+    DateTime? scheduledDate,
   }) async {
     final resolvedLocation = (location ?? '').trim();
     final created = CleanupCampaign(
@@ -227,6 +228,7 @@ class CampaignService extends ChangeNotifier {
       joinedCount: 1,
       maxVolunteers: maxVolunteers.clamp(5, 500),
       description: description.trim(),
+      scheduledDate: scheduledDate,
       isJoined: true,
     );
 
@@ -291,12 +293,12 @@ class CampaignService extends ChangeNotifier {
     return _storage.setString(AppConstants.tasksStorageKey, encoded);
   }
 
-  static List<CleanupCampaign> _seedCampaigns() => const [
+  static List<CleanupCampaign> _seedCampaigns() => [
         CleanupCampaign(
           id: 'marina_sunrise',
           title: 'Marina Beach Sunrise Drive',
           category: CampaignCategory.beach,
-          dateLabel: 'Sat, Jan 3 · 6:30 AM – 9:30 AM',
+          dateLabel: 'Sun, Jan 3 · 6:30 AM – 9:30 AM',
           location: 'Marina Beach, Zone 4 · 2.1 km',
           hostName: 'Coastal Green Squad',
           badgeLabel: 'Filling Fast',
@@ -304,6 +306,7 @@ class CampaignService extends ChangeNotifier {
           maxVolunteers: 50,
           description:
               'Morning shoreline cleanup focused on removing single-use plastics and fishing debris. Gloves and bags provided.',
+          scheduledDate: DateTime(2027, 1, 3),
           isFeatured: true,
           isBookmarked: true,
         ),
@@ -311,7 +314,7 @@ class CampaignService extends ChangeNotifier {
           id: 'guindy_park',
           title: 'Guindy Park Plastic Sweep',
           category: CampaignCategory.park,
-          dateLabel: 'Sun, Jan 4 · 7:00 AM',
+          dateLabel: 'Mon, Jan 4 · 7:00 AM',
           location: 'Guindy Park Gate 2 · 3.4 km',
           hostName: 'TreeLine Collective',
           badgeLabel: 'Open',
@@ -319,12 +322,13 @@ class CampaignService extends ChangeNotifier {
           maxVolunteers: 30,
           description:
               'Clear plastic bottles and wrappers along shaded walking trails and picnic lawns. Bring a refillable water bottle.',
+          scheduledDate: DateTime(2027, 1, 4),
         ),
         CleanupCampaign(
           id: 'adyar_riverbank',
           title: 'Adyar Riverbank Restore',
           category: CampaignCategory.river,
-          dateLabel: 'Sat, Jan 10 · 6:45 AM',
+          dateLabel: 'Sun, Jan 10 · 6:45 AM',
           location: 'Adyar Eco Park · 1.2 km',
           hostName: 'RiverWatch Chennai',
           badgeLabel: 'Supplies Provided',
@@ -332,13 +336,14 @@ class CampaignService extends ChangeNotifier {
           maxVolunteers: 40,
           description:
               'Restore the wetland edge by collecting floating debris and sorting recyclables with our river conservation crew.',
+          scheduledDate: DateTime(2027, 1, 10),
           isJoined: true,
         ),
         CleanupCampaign(
           id: 'besant_street',
           title: 'Besant Nagar Street Greening',
           category: CampaignCategory.street,
-          dateLabel: 'Sun, Jan 11 · 7:30 AM',
+          dateLabel: 'Mon, Jan 11 · 7:30 AM',
           location: '2nd Avenue · 2.8 km',
           hostName: 'CleanBlock Volunteers',
           badgeLabel: 'Family Friendly',
@@ -346,6 +351,7 @@ class CampaignService extends ChangeNotifier {
           maxVolunteers: 25,
           description:
               'Sweep footpaths, clear litter around tree pits, and water newly planted saplings along 2nd Avenue.',
+          scheduledDate: DateTime(2027, 1, 11),
         ),
       ];
 

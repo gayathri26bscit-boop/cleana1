@@ -284,4 +284,35 @@ void main() {
 
     expect(s.campaigns.allTasks.first.title, 'Bring extra compost bags');
   });
+
+  testWidgets('Cleanup schedule calendar displays and filters upcoming dates',
+      (WidgetTester tester) async {
+    final s = await _buildServices(preSignIn: true);
+    await tester.pumpWidget(
+      CleanaApp(
+        authService: s.auth,
+        campaignService: s.campaigns,
+        volunteerService: s.volunteers,
+        themeService: s.theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Cleanup Schedule'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('January 2027'), findsOneWidget);
+    expect(find.text('Cleanup drive scheduled'), findsOneWidget);
+
+    await tester.tap(find.text('3').first);
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Marina Beach Sunrise Drive'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Drives on Jan 3, 2027'), findsOneWidget);
+    expect(find.text('Marina Beach Sunrise Drive'), findsOneWidget);
+  });
 }

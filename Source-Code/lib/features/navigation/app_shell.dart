@@ -12,6 +12,7 @@ import '../campaigns/campaign_list_screen.dart';
 import '../campaigns/campaign_registration_screen.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../home/home_screen.dart';
+import '../schedule/cleanup_schedule_screen.dart';
 import '../tasks/task_assignment_screen.dart';
 import '../volunteers/volunteer_dashboard_screen.dart';
 import '../volunteers/volunteer_registration_screen.dart';
@@ -78,6 +79,18 @@ class _AppShellState extends State<AppShell> {
       );
   }
 
+  void _openSchedule() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => CleanupScheduleScreen(
+          campaignService: widget.campaignService,
+          onCreateCampaign: _openRegistrationPage,
+          onOpenDetails: _openCampaignDetails,
+        ),
+      ),
+    );
+  }
+
   void _openTaskAssignment() {
     Navigator.of(context).push<void>(
       MaterialPageRoute(
@@ -129,6 +142,7 @@ class _AppShellState extends State<AppShell> {
             onCreateCampaign: _openRegistrationPage,
             onRegisterVolunteer: _openVolunteerRegistration,
             onOpenDetails: _openCampaignDetails,
+            onOpenSchedule: _openSchedule,
             onOpenTab: (index) => setState(() => _selectedIndex = index),
           ),
           CampaignListScreen(
@@ -149,6 +163,7 @@ class _AppShellState extends State<AppShell> {
             onRegisterVolunteer: _openVolunteerRegistration,
             onOpenVolunteerDashboard: _openVolunteerDashboard,
             onOpenTaskAssignment: _openTaskAssignment,
+            onOpenSchedule: _openSchedule,
           ),
         ],
       ),
@@ -198,6 +213,7 @@ class _ProfileTab extends StatelessWidget {
     required this.onRegisterVolunteer,
     required this.onOpenVolunteerDashboard,
     required this.onOpenTaskAssignment,
+    required this.onOpenSchedule,
   });
 
   final AuthService authService;
@@ -207,6 +223,7 @@ class _ProfileTab extends StatelessWidget {
   final VoidCallback onRegisterVolunteer;
   final VoidCallback onOpenVolunteerDashboard;
   final VoidCallback onOpenTaskAssignment;
+  final VoidCallback onOpenSchedule;
 
   @override
   Widget build(BuildContext context) {
@@ -345,6 +362,33 @@ class _ProfileTab extends StatelessWidget {
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: onOpenTaskAssignment,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.mintTint,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.calendar_month_outlined,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  title: const Text(
+                    'Cleanup Schedule',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Calendar of upcoming campaign dates',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: onOpenSchedule,
                 ),
               ),
               const SizedBox(height: 12),
