@@ -10,6 +10,7 @@ import 'services/complaint_service.dart';
 import 'services/notification_service.dart';
 import 'services/theme_service.dart';
 import 'services/volunteer_service.dart';
+import 'services/waste_service.dart';
 
 /// Root widget for Cleana wiring theme mode and auth-gated navigation.
 class CleanaApp extends StatelessWidget {
@@ -20,6 +21,7 @@ class CleanaApp extends StatelessWidget {
     required this.volunteerService,
     required this.notificationService,
     required this.complaintService,
+    required this.wasteService,
     required this.themeService,
   });
 
@@ -28,6 +30,7 @@ class CleanaApp extends StatelessWidget {
   final VolunteerService volunteerService;
   final NotificationService notificationService;
   final ComplaintService complaintService;
+  final WasteService wasteService;
   final ThemeService themeService;
 
   @override
@@ -48,6 +51,7 @@ class CleanaApp extends StatelessWidget {
                   volunteerService: volunteerService,
                   notificationService: notificationService,
                   complaintService: complaintService,
+                  wasteService: wasteService,
                   themeService: themeService,
                 )
               : AuthScreen(authService: authService),

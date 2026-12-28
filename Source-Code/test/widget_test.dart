@@ -7,6 +7,7 @@ import 'package:cleana/services/notification_service.dart';
 import 'package:cleana/services/storage_service.dart';
 import 'package:cleana/services/theme_service.dart';
 import 'package:cleana/services/volunteer_service.dart';
+import 'package:cleana/services/waste_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,6 +18,7 @@ Future<
       VolunteerService volunteers,
       NotificationService notifications,
       ComplaintService complaints,
+      WasteService waste,
       ThemeService theme,
     })> _buildServices({bool preSignIn = false}) async {
   final storage = InMemoryStorageService();
@@ -25,6 +27,7 @@ Future<
   final volunteers = VolunteerService(storage);
   final notifications = NotificationService(storage);
   final complaints = ComplaintService(storage);
+  final waste = WasteService(storage);
   final theme = ThemeService(storage);
   await Future.wait([
     auth.load(),
@@ -32,6 +35,7 @@ Future<
     volunteers.load(),
     notifications.load(),
     complaints.load(),
+    waste.load(),
     theme.load(),
   ]);
   if (preSignIn) {
@@ -47,6 +51,7 @@ Future<
     volunteers: volunteers,
     notifications: notifications,
     complaints: complaints,
+    waste: waste,
     theme: theme,
   );
 }
@@ -62,6 +67,7 @@ void main() {
         volunteerService: s.volunteers,
         notificationService: s.notifications,
         complaintService: s.complaints,
+        wasteService: s.waste,
         themeService: s.theme,
       ),
     );
@@ -87,6 +93,7 @@ void main() {
         volunteerService: s.volunteers,
         notificationService: s.notifications,
         complaintService: s.complaints,
+        wasteService: s.waste,
         themeService: s.theme,
       ),
     );
@@ -108,6 +115,7 @@ void main() {
         volunteerService: s.volunteers,
         notificationService: s.notifications,
         complaintService: s.complaints,
+        wasteService: s.waste,
         themeService: s.theme,
       ),
     );
@@ -144,6 +152,7 @@ void main() {
         volunteerService: s.volunteers,
         notificationService: s.notifications,
         complaintService: s.complaints,
+        wasteService: s.waste,
         themeService: s.theme,
       ),
     );
@@ -170,6 +179,7 @@ void main() {
         volunteerService: s.volunteers,
         notificationService: s.notifications,
         complaintService: s.complaints,
+        wasteService: s.waste,
         themeService: s.theme,
       ),
     );
@@ -198,6 +208,7 @@ void main() {
         volunteerService: s.volunteers,
         notificationService: s.notifications,
         complaintService: s.complaints,
+        wasteService: s.waste,
         themeService: s.theme,
       ),
     );
@@ -229,6 +240,7 @@ void main() {
         volunteerService: s.volunteers,
         notificationService: s.notifications,
         complaintService: s.complaints,
+        wasteService: s.waste,
         themeService: s.theme,
       ),
     );
@@ -258,6 +270,7 @@ void main() {
         volunteerService: s.volunteers,
         notificationService: s.notifications,
         complaintService: s.complaints,
+        wasteService: s.waste,
         themeService: s.theme,
       ),
     );
@@ -285,6 +298,7 @@ void main() {
         volunteerService: s.volunteers,
         notificationService: s.notifications,
         complaintService: s.complaints,
+        wasteService: s.waste,
         themeService: s.theme,
       ),
     );
@@ -323,6 +337,7 @@ void main() {
         volunteerService: s.volunteers,
         notificationService: s.notifications,
         complaintService: s.complaints,
+        wasteService: s.waste,
         themeService: s.theme,
       ),
     );
@@ -356,6 +371,7 @@ void main() {
         volunteerService: s.volunteers,
         notificationService: s.notifications,
         complaintService: s.complaints,
+        wasteService: s.waste,
         themeService: s.theme,
       ),
     );
@@ -391,6 +407,7 @@ void main() {
         volunteerService: s.volunteers,
         notificationService: s.notifications,
         complaintService: s.complaints,
+        wasteService: s.waste,
         themeService: s.theme,
       ),
     );
@@ -423,6 +440,7 @@ void main() {
         volunteerService: s.volunteers,
         notificationService: s.notifications,
         complaintService: s.complaints,
+        wasteService: s.waste,
         themeService: s.theme,
       ),
     );
@@ -439,5 +457,32 @@ void main() {
     expect(find.text('Location'), findsOneWidget);
     expect(find.text('Severity Level'), findsOneWidget);
     expect(find.text('Description'), findsOneWidget);
+  });
+
+  testWidgets('Waste tracking dashboard displays totals and campaign progress',
+      (WidgetTester tester) async {
+    final s = await _buildServices(preSignIn: true);
+    await tester.pumpWidget(
+      CleanaApp(
+        authService: s.auth,
+        campaignService: s.campaigns,
+        volunteerService: s.volunteers,
+        notificationService: s.notifications,
+        complaintService: s.complaints,
+        wasteService: s.waste,
+        themeService: s.theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Dashboard'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Waste Tracking'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Waste Tracking'), findsOneWidget);
+    expect(find.text('Total Collected Waste'), findsOneWidget);
+    expect(find.text('Waste Breakdown by Type'), findsOneWidget);
+    expect(find.text('1220 kg'), findsOneWidget);
   });
 }

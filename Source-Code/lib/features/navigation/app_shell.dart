@@ -10,6 +10,7 @@ import '../../services/complaint_service.dart';
 import '../../services/notification_service.dart';
 import '../../services/theme_service.dart';
 import '../../services/volunteer_service.dart';
+import '../../services/waste_service.dart';
 import '../campaigns/campaign_details_screen.dart';
 import '../campaigns/campaign_list_screen.dart';
 import '../campaigns/campaign_registration_screen.dart';
@@ -22,6 +23,7 @@ import '../schedule/cleanup_schedule_screen.dart';
 import '../tasks/task_assignment_screen.dart';
 import '../volunteers/volunteer_dashboard_screen.dart';
 import '../volunteers/volunteer_registration_screen.dart';
+import '../waste/waste_tracking_screen.dart';
 
 /// Root bottom-navigation shell shown after authentication.
 class AppShell extends StatefulWidget {
@@ -32,6 +34,7 @@ class AppShell extends StatefulWidget {
     required this.volunteerService,
     required this.notificationService,
     required this.complaintService,
+    required this.wasteService,
     required this.themeService,
   });
 
@@ -40,6 +43,7 @@ class AppShell extends StatefulWidget {
   final VolunteerService volunteerService;
   final NotificationService notificationService;
   final ComplaintService complaintService;
+  final WasteService wasteService;
   final ThemeService themeService;
 
   @override
@@ -91,6 +95,17 @@ class _AppShellState extends State<AppShell> {
       ..showSnackBar(
         SnackBar(content: Text('Welcome aboard, ${profile.name}!')),
       );
+  }
+
+  void _openWasteTracking() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => WasteTrackingScreen(
+          wasteService: widget.wasteService,
+          campaignService: widget.campaignService,
+        ),
+      ),
+    );
   }
 
   void _openComplaintRegistration() {
@@ -225,6 +240,7 @@ class _AppShellState extends State<AppShell> {
                 campaignService: widget.campaignService,
                 onOpenVolunteers: _openVolunteerDashboard,
                 onOpenTaskAssignment: _openTaskAssignment,
+                onOpenWasteTracking: _openWasteTracking,
               ),
               _ProfileTab(
                 authService: widget.authService,
@@ -232,6 +248,7 @@ class _AppShellState extends State<AppShell> {
                 volunteerService: widget.volunteerService,
                 notificationService: widget.notificationService,
                 complaintService: widget.complaintService,
+                wasteService: widget.wasteService,
                 themeService: widget.themeService,
                 onRegisterVolunteer: _openVolunteerRegistration,
                 onOpenVolunteerDashboard: _openVolunteerDashboard,
@@ -240,6 +257,7 @@ class _AppShellState extends State<AppShell> {
                 onOpenSearch: _openCampaignSearch,
                 onOpenNotifications: _openNotifications,
                 onOpenComplaints: _openComplaintRegistration,
+                onOpenWasteTracking: _openWasteTracking,
               ),
             ],
           ),
@@ -298,6 +316,8 @@ class _ProfileTab extends StatelessWidget {
     required this.onOpenNotifications,
     required this.complaintService,
     required this.onOpenComplaints,
+    required this.wasteService,
+    required this.onOpenWasteTracking,
   });
 
   final AuthService authService;
@@ -305,6 +325,7 @@ class _ProfileTab extends StatelessWidget {
   final VolunteerService volunteerService;
   final NotificationService notificationService;
   final ComplaintService complaintService;
+  final WasteService wasteService;
   final ThemeService themeService;
   final VoidCallback onRegisterVolunteer;
   final VoidCallback onOpenVolunteerDashboard;
@@ -313,6 +334,7 @@ class _ProfileTab extends StatelessWidget {
   final VoidCallback onOpenSearch;
   final VoidCallback onOpenNotifications;
   final VoidCallback onOpenComplaints;
+  final VoidCallback onOpenWasteTracking;
 
   @override
   Widget build(BuildContext context) {
@@ -561,6 +583,33 @@ class _ProfileTab extends StatelessWidget {
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: onOpenComplaints,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.mintTint,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.recycling_rounded,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  title: const Text(
+                    'Waste Tracking',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    '${wasteService.totalCollectedKg.toStringAsFixed(0)} kg collected across campaigns',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: onOpenWasteTracking,
                 ),
               ),
               const SizedBox(height: 12),

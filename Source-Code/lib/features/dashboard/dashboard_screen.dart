@@ -18,11 +18,13 @@ class DashboardScreen extends StatefulWidget {
     required this.campaignService,
     this.onOpenVolunteers,
     this.onOpenTaskAssignment,
+    this.onOpenWasteTracking,
   });
 
   final CampaignService campaignService;
   final VoidCallback? onOpenVolunteers;
   final VoidCallback? onOpenTaskAssignment;
+  final VoidCallback? onOpenWasteTracking;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -100,6 +102,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
             actions: [
+              if (widget.onOpenWasteTracking != null)
+                IconButton(
+                  tooltip: 'Waste Tracking',
+                  onPressed: widget.onOpenWasteTracking,
+                  icon: const Icon(Icons.recycling_rounded),
+                ),
               if (widget.onOpenVolunteers != null)
                 IconButton(
                   tooltip: 'Volunteer Dashboard',

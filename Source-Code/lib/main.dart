@@ -8,6 +8,7 @@ import 'services/notification_service.dart';
 import 'services/storage_service.dart';
 import 'services/theme_service.dart';
 import 'services/volunteer_service.dart';
+import 'services/waste_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,6 +19,7 @@ Future<void> main() async {
   final volunteerService = VolunteerService(storage);
   final notificationService = NotificationService(storage);
   final complaintService = ComplaintService(storage);
+  final wasteService = WasteService(storage);
   final themeService = ThemeService(storage);
 
   await Future.wait([
@@ -26,6 +28,7 @@ Future<void> main() async {
     volunteerService.load(),
     notificationService.load(),
     complaintService.load(),
+    wasteService.load(),
     themeService.load(),
   ]);
 
@@ -36,6 +39,7 @@ Future<void> main() async {
       volunteerService: volunteerService,
       notificationService: notificationService,
       complaintService: complaintService,
+      wasteService: wasteService,
       themeService: themeService,
     ),
   );
