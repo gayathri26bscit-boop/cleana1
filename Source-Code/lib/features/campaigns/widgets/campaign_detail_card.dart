@@ -11,17 +11,20 @@ class CampaignDetailCard extends StatelessWidget {
     required this.campaign,
     required this.onToggleParticipate,
     required this.onToggleBookmark,
+    this.onTap,
   });
 
   final CleanupCampaign campaign;
   final VoidCallback onToggleParticipate;
   final VoidCallback onToggleBookmark;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final secondaryText =
-        isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
+    final secondaryText = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.textSecondary;
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -31,157 +34,167 @@ class CampaignDetailCard extends StatelessWidget {
           color: isDark ? AppColors.darkBorder : AppColors.borderLight,
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CampaignBanner(
-            badgeLabel: campaign.badgeLabel,
-            category: campaign.category,
-            isFeatured: campaign.isFeatured,
-            isBookmarked: campaign.isBookmarked,
-            onBookmarkTap: onToggleBookmark,
-            height: 126,
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 3,
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CampaignBanner(
+              badgeLabel: campaign.badgeLabel,
+              category: campaign.category,
+              isFeatured: campaign.isFeatured,
+              isBookmarked: campaign.isBookmarked,
+              onBookmarkTap: onToggleBookmark,
+              height: 126,
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.mintTint,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          campaign.category.label,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary,
+                          ),
+                        ),
                       ),
-                      decoration: BoxDecoration(
-                        color: AppColors.mintTint,
-                        borderRadius: BorderRadius.circular(999),
+                      Text(
+                        'by ${campaign.hostName}',
+                        style: TextStyle(fontSize: 12, color: secondaryText),
                       ),
-                      child: Text(
-                        campaign.category.label,
-                        style: const TextStyle(
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    campaign.title,
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    campaign.description.isNotEmpty
+                        ? campaign.description
+                        : 'Join local volunteers to clean up ${campaign.location} and leave the space greener for everyone.',
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 1.4,
+                      color: secondaryText,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.calendar_today_rounded,
+                        size: 14,
+                        color: AppColors.emerald,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          campaign.dateLabel,
+                          style: TextStyle(fontSize: 12, color: secondaryText),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.location_on_outlined,
+                        size: 15,
+                        color: AppColors.emerald,
+                      ),
+                      const SizedBox(width: 5),
+                      Expanded(
+                        child: Text(
+                          campaign.location,
+                          style: TextStyle(fontSize: 12, color: secondaryText),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '${campaign.joinedCount} / ${campaign.maxVolunteers} participating',
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
+                          color: isDark
+                              ? AppColors.darkTextPrimary
+                              : AppColors.primaryDark,
                         ),
                       ),
-                    ),
-                    Text(
-                      'by ${campaign.hostName}',
-                      style: TextStyle(fontSize: 12, color: secondaryText),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  campaign.title,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  campaign.description.isNotEmpty
-                      ? campaign.description
-                      : 'Join local volunteers to clean up ${campaign.location} and leave the space greener for everyone.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    height: 1.4,
-                    color: secondaryText,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.calendar_today_rounded,
-                      size: 14,
-                      color: AppColors.emerald,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        campaign.dateLabel,
+                      Text(
+                        '${campaign.fillPercent}% full',
                         style: TextStyle(fontSize: 12, color: secondaryText),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.location_on_outlined,
-                      size: 15,
-                      color: AppColors.emerald,
-                    ),
-                    const SizedBox(width: 5),
-                    Expanded(
-                      child: Text(
-                        campaign.location,
-                        style: TextStyle(fontSize: 12, color: secondaryText),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      '${campaign.joinedCount} / ${campaign.maxVolunteers} participating',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: isDark
-                            ? AppColors.darkTextPrimary
-                            : AppColors.primaryDark,
-                      ),
-                    ),
-                    Text(
-                      '${campaign.fillPercent}% full',
-                      style: TextStyle(fontSize: 12, color: secondaryText),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(999),
-                  child: LinearProgressIndicator(
-                    value: campaign.fillProgress,
-                    minHeight: 7,
-                    backgroundColor:
-                        isDark ? AppColors.darkSurface : AppColors.fieldFill,
-                    valueColor: const AlwaysStoppedAnimation(AppColors.emerald),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 14),
-                SizedBox(
-                  width: double.infinity,
-                  child: campaign.isJoined
-                      ? OutlinedButton.icon(
-                          onPressed: onToggleParticipate,
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: AppColors.mintTint,
-                            foregroundColor: AppColors.primaryDark,
-                            side: const BorderSide(color: AppColors.softMint),
+                  const SizedBox(height: 6),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: LinearProgressIndicator(
+                      value: campaign.fillProgress,
+                      minHeight: 7,
+                      backgroundColor: isDark
+                          ? AppColors.darkSurface
+                          : AppColors.fieldFill,
+                      valueColor: const AlwaysStoppedAnimation(
+                        AppColors.emerald,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  SizedBox(
+                    width: double.infinity,
+                    child: campaign.isJoined
+                        ? OutlinedButton.icon(
+                            onPressed: onToggleParticipate,
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: AppColors.mintTint,
+                              foregroundColor: AppColors.primaryDark,
+                              side: const BorderSide(color: AppColors.softMint),
+                            ),
+                            icon: const Icon(
+                              Icons.check_circle_rounded,
+                              size: 18,
+                            ),
+                            label: const Text('Participating'),
+                          )
+                        : FilledButton.icon(
+                            onPressed: onToggleParticipate,
+                            icon: const Icon(
+                              Icons.volunteer_activism_outlined,
+                              size: 18,
+                            ),
+                            label: const Text('Participate'),
                           ),
-                          icon: const Icon(Icons.check_circle_rounded, size: 18),
-                          label: const Text('Participating'),
-                        )
-                      : FilledButton.icon(
-                          onPressed: onToggleParticipate,
-                          icon: const Icon(Icons.volunteer_activism_outlined,
-                              size: 18),
-                          label: const Text('Participate'),
-                        ),
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

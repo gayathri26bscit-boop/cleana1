@@ -196,4 +196,30 @@ void main() {
 
     expect(find.text('43 / 50 participating'), findsOneWidget);
   });
+
+  testWidgets('Tapping a campaign card opens campaign details page',
+      (WidgetTester tester) async {
+    final s = await _buildServices(preSignIn: true);
+    await tester.pumpWidget(
+      CleanaApp(
+        authService: s.auth,
+        campaignService: s.campaigns,
+        volunteerService: s.volunteers,
+        themeService: s.theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Campaigns'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Marina Beach Sunrise Drive').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Campaign Details'), findsOneWidget);
+    expect(find.text('Event Information'), findsOneWidget);
+    expect(find.text('Date & Location'), findsOneWidget);
+    expect(find.text('Volunteer Details'), findsOneWidget);
+    expect(find.text('Coastal Green Squad'), findsWidgets);
+  });
 }

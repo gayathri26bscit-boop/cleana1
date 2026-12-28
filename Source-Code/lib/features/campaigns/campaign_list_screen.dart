@@ -12,10 +12,12 @@ class CampaignListScreen extends StatefulWidget {
     super.key,
     required this.campaignService,
     required this.onCreateCampaign,
+    required this.onOpenDetails,
   });
 
   final CampaignService campaignService;
   final VoidCallback onCreateCampaign;
+  final ValueChanged<CleanupCampaign> onOpenDetails;
 
   @override
   State<CampaignListScreen> createState() => _CampaignListScreenState();
@@ -199,6 +201,7 @@ class _CampaignListScreenState extends State<CampaignListScreen> {
                               final item = filtered[index];
                               return CampaignDetailCard(
                                 campaign: item,
+                                onTap: () => widget.onOpenDetails(item),
                                 onToggleParticipate: () async {
                                   await service.toggleJoin(item.id);
                                   if (!mounted) return;

@@ -20,6 +20,7 @@ class HomeScreen extends StatefulWidget {
     required this.user,
     required this.onCreateCampaign,
     required this.onRegisterVolunteer,
+    required this.onOpenDetails,
     required this.onOpenTab,
   });
 
@@ -27,6 +28,7 @@ class HomeScreen extends StatefulWidget {
   final UserAccount? user;
   final VoidCallback onCreateCampaign;
   final VoidCallback onRegisterVolunteer;
+  final ValueChanged<CleanupCampaign> onOpenDetails;
   final ValueChanged<int> onOpenTab;
 
   @override
@@ -342,6 +344,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         if (featured != null) ...[
                           FeaturedCampaignCard(
                             campaign: featured,
+                            onTap: () => widget.onOpenDetails(featured),
                             onToggleJoin: () async {
                               await service.toggleJoin(featured.id);
                               if (!context.mounted) return;
@@ -506,6 +509,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               padding: const EdgeInsets.only(bottom: 10),
                               child: CampaignListTile(
                                 campaign: campaign,
+                                onTap: () => widget.onOpenDetails(campaign),
                                 onToggleJoin: () async {
                                   await service.toggleJoin(campaign.id);
                                   if (!context.mounted) return;

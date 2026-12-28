@@ -7,6 +7,7 @@ import '../../services/auth_service.dart';
 import '../../services/campaign_service.dart';
 import '../../services/theme_service.dart';
 import '../../services/volunteer_service.dart';
+import '../campaigns/campaign_details_screen.dart';
 import '../campaigns/campaign_list_screen.dart';
 import '../campaigns/campaign_registration_screen.dart';
 import '../dashboard/dashboard_screen.dart';
@@ -75,6 +76,21 @@ class _AppShellState extends State<AppShell> {
       );
   }
 
+  void _openCampaignDetails(CleanupCampaign campaign) {
+    final user = widget.authService.currentUser;
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => CampaignDetailsScreen(
+          campaignId: campaign.id,
+          campaignService: widget.campaignService,
+          volunteerService: widget.volunteerService,
+          initialVolunteerName: user?.displayName ?? '',
+          initialVolunteerEmail: user?.email ?? '',
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = widget.authService.currentUser;
@@ -88,11 +104,13 @@ class _AppShellState extends State<AppShell> {
             user: user,
             onCreateCampaign: _openRegistrationPage,
             onRegisterVolunteer: _openVolunteerRegistration,
+            onOpenDetails: _openCampaignDetails,
             onOpenTab: (index) => setState(() => _selectedIndex = index),
           ),
           CampaignListScreen(
             campaignService: widget.campaignService,
             onCreateCampaign: _openRegistrationPage,
+            onOpenDetails: _openCampaignDetails,
           ),
           DashboardScreen(campaignService: widget.campaignService),
           _ProfileTab(
