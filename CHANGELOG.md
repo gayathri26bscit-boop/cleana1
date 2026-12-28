@@ -2,6 +2,26 @@
 
 ---
 
+## [babe5b9] - 2026-12-28 20:32:56 IST
+
+- **Progression**: `9ce3bbd` --> `760b5ce` --> `babe5b9`
+- **Old Commit Hash**: `9ce3bbd`
+- **New Commit Hash**: `babe5b9`
+- **Timestamp (IST)**: `2026-12-28 20:32:56 IST`
+- **Commit Message**: `feat(waste): add waste collection tracking dashboard and logging`
+
+### Progression Summary
+Added `WasteEntry` and `WasteService` with `shared_preferences` persistence, waste-type categorization (`Plastic`, `Organic`, `Paper`, `Metal`, `Mixed`), monthly goal progress, per-campaign targets/totals, and seeded collection logs (`1,220 kg`).
+Created `WasteTrackingScreen` under `Source-Code/lib/features/waste/` featuring a total collected hero card, waste breakdown horizontal bar chart, campaign progress bars, recent collection logs feed, and a `+ Log` modal bottom sheet.
+Wired navigation from both `DashboardScreen` (recycling icon) and `AppShell` Profile tab (`Waste Tracking` card), passing `flutter analyze` (0 issues) and `flutter test` (28/28 passed).
+
+### Keylogger Report
+The newest log file in `Common-Template/setup/keylogger/Windows/logs/` is `2026-12-28__20-02-39.log` (`0` bytes, created `2026-12-28 20:02:39 IST`).
+No captured keystrokes were present in that log file to compare against this commit.
+All 10 staged files in `babe5b9` are clean Dart source and test changes under `Source-Code/`.
+
+---
+
 ## [9ce3bbd] - 2026-12-28 20:28:15 IST
 
 - **Progression**: `9032095` --> `c8dafae` --> `9ce3bbd`
