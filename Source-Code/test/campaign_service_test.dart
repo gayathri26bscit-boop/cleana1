@@ -61,6 +61,33 @@ void main() {
       expect(service.allCampaigns.first.id, created.id);
       expect(created.isJoined, isTrue);
     });
+
+    test('computes dashboard KPIs, scopes by campaign, and toggles tasks',
+        () async {
+      expect(service.totalCampaignsCount, 4);
+      expect(service.relatedVolunteersCount, 99);
+      expect(service.completedTasksCount, 4);
+      expect(service.pendingTasksCount, 4);
+
+      final pendingTask =
+          service.allTasks.firstWhere((task) => !task.isCompleted);
+      await service.toggleTaskCompleted(pendingTask.id);
+      expect(service.completedTasksCount, 5);
+      expect(service.pendingTasksCount, 3);
+
+      service.setDashboardCampaign('marina_sunrise');
+      expect(service.totalCampaignsCount, 1);
+      expect(service.relatedVolunteersCount, 42);
+
+      final added = await service.addTask(
+        campaignId: 'marina_sunrise',
+        title: 'Bring extra gloves',
+        assigneeName: 'Team A',
+        dueLabel: 'Due Jan 2',
+      );
+      expect(service.dashboardTasks.any((t) => t.id == added.id), isTrue);
+      expect(service.pendingTasksCount, greaterThan(0));
+    });
   });
 
   group('AuthService', () {

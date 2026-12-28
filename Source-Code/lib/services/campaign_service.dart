@@ -4,21 +4,26 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
 import '../models/cleanup_campaign.dart';
+import '../models/cleanup_task.dart';
 import 'storage_service.dart';
 
-/// Manages community cleanup campaigns, filters, RSVP toggles, and impact metrics.
+/// Manages community cleanup campaigns, tasks, filters, RSVPs, and dashboard KPIs.
 class CampaignService extends ChangeNotifier {
   CampaignService(this._storage);
 
   final StorageService _storage;
 
   final List<CleanupCampaign> _campaigns = [];
+  final List<CleanupTask> _tasks = [];
   CampaignCategory? _selectedCategory;
+  String? _dashboardCampaignId;
   String _searchQuery = '';
   int _locationIndex = 0;
 
   List<CleanupCampaign> get allCampaigns => List.unmodifiable(_campaigns);
+  List<CleanupTask> get allTasks => List.unmodifiable(_tasks);
   CampaignCategory? get selectedCategory => _selectedCategory;
+  String? get dashboardCampaignId => _dashboardCampaignId;
   String get searchQuery => _searchQuery;
   String get activeLocation => AppConstants.locations[_locationIndex];
 
@@ -49,6 +54,7 @@ class CampaignService extends ChangeNotifier {
     return filteredCampaigns.where((c) => c.id != featured?.id).toList();
   }
 
+  // Home summary metrics
   int get totalVolunteers {
     final joinedByUser = _campaigns.where((c) => c.isJoined).length;
     return AppConstants.baseVolunteersCount + (joinedByUser - 1);
@@ -63,33 +69,102 @@ class CampaignService extends ChangeNotifier {
       (AppConstants.baseWasteClearedKg / AppConstants.monthlyWasteGoalKg)
           .clamp(0, 1);
 
-  /// Loads persisted campaigns, or seeds default community drives on first run.
-  Future<void> load() async {
-    final raw = _storage.getString(AppConstants.campaignsStorageKey);
-    _campaigns.clear();
-    if (raw != null && raw.isNotEmpty) {
-      try {
-        final decoded = jsonDecode(raw) as List<dynamic>;
-        for (final entry in decoded) {
-          if (entry is Map<String, dynamic>) {
-            _campaigns.add(CleanupCampaign.fromJson(entry));
-          }
-        }
-      } catch (_) {
-        _campaigns.clear();
-      }
+  // Dashboard KPI metrics (scoped to selected campaign when set)
+  List<CleanupCampaign> get dashboardCampaigns {
+    final filterId = _dashboardCampaignId;
+    if (filterId == null) return List.unmodifiable(_campaigns);
+    return _campaigns.where((c) => c.id == filterId).toList();
+  }
+
+  List<CleanupTask> get dashboardTasks {
+    final filterId = _dashboardCampaignId;
+    if (filterId == null) return List.unmodifiable(_tasks);
+    return _tasks.where((t) => t.campaignId == filterId).toList();
+  }
+
+  int get totalCampaignsCount => dashboardCampaigns.length;
+
+  int get relatedVolunteersCount => dashboardCampaigns.fold<int>(
+        0,
+        (sum, campaign) => sum + campaign.joinedCount,
+      );
+
+  int get completedTasksCount =>
+      dashboardTasks.where((t) => t.isCompleted).length;
+
+  int get pendingTasksCount =>
+      dashboardTasks.where((t) => !t.isCompleted).length;
+
+  double get taskCompletionRate {
+    final total = dashboardTasks.length;
+    if (total == 0) return 0;
+    return (completedTasksCount / total).clamp(0, 1);
+  }
+
+  String campaignTitleById(String campaignId) {
+    for (final c in _campaigns) {
+      if (c.id == campaignId) return c.title;
     }
+    return 'General';
+  }
+
+  /// Loads persisted campaigns and tasks, seeding defaults on first run.
+  Future<void> load() async {
+    _loadCampaigns();
+    _loadTasks();
 
     if (_campaigns.isEmpty) {
       _campaigns.addAll(_seedCampaigns());
-      await _persist();
+      await _persistCampaigns();
+    }
+    if (_tasks.isEmpty) {
+      _tasks.addAll(_seedTasks());
+      await _persistTasks();
     }
     notifyListeners();
+  }
+
+  void _loadCampaigns() {
+    final raw = _storage.getString(AppConstants.campaignsStorageKey);
+    _campaigns.clear();
+    if (raw == null || raw.isEmpty) return;
+    try {
+      final decoded = jsonDecode(raw) as List<dynamic>;
+      for (final entry in decoded) {
+        if (entry is Map<String, dynamic>) {
+          _campaigns.add(CleanupCampaign.fromJson(entry));
+        }
+      }
+    } catch (_) {
+      _campaigns.clear();
+    }
+  }
+
+  void _loadTasks() {
+    final raw = _storage.getString(AppConstants.tasksStorageKey);
+    _tasks.clear();
+    if (raw == null || raw.isEmpty) return;
+    try {
+      final decoded = jsonDecode(raw) as List<dynamic>;
+      for (final entry in decoded) {
+        if (entry is Map<String, dynamic>) {
+          _tasks.add(CleanupTask.fromJson(entry));
+        }
+      }
+    } catch (_) {
+      _tasks.clear();
+    }
   }
 
   void setCategory(CampaignCategory? category) {
     if (_selectedCategory == category) return;
     _selectedCategory = category;
+    notifyListeners();
+  }
+
+  void setDashboardCampaign(String? campaignId) {
+    if (_dashboardCampaignId == campaignId) return;
+    _dashboardCampaignId = campaignId;
     notifyListeners();
   }
 
@@ -117,7 +192,7 @@ class CampaignService extends ChangeNotifier {
       isJoined: nextJoined,
       joinedCount: nextCount,
     );
-    await _persist();
+    await _persistCampaigns();
     notifyListeners();
   }
 
@@ -126,7 +201,7 @@ class CampaignService extends ChangeNotifier {
     if (index == -1) return;
     final current = _campaigns[index];
     _campaigns[index] = current.copyWith(isBookmarked: !current.isBookmarked);
-    await _persist();
+    await _persistCampaigns();
     notifyListeners();
   }
 
@@ -141,7 +216,8 @@ class CampaignService extends ChangeNotifier {
       id: 'drive_${DateTime.now().microsecondsSinceEpoch}',
       title: title.trim(),
       category: category,
-      dateLabel: dateLabel.trim().isEmpty ? 'Upcoming Weekend' : dateLabel.trim(),
+      dateLabel:
+          dateLabel.trim().isEmpty ? 'Upcoming Weekend' : dateLabel.trim(),
       location: activeLocation,
       hostName: hostName.trim().isEmpty ? 'You' : hostName.trim(),
       badgeLabel: 'New',
@@ -153,14 +229,48 @@ class CampaignService extends ChangeNotifier {
     _campaigns.insert(0, created);
     _selectedCategory = null;
     _searchQuery = '';
-    await _persist();
+    await _persistCampaigns();
     notifyListeners();
     return created;
   }
 
-  Future<void> _persist() {
+  Future<void> toggleTaskCompleted(String taskId) async {
+    final index = _tasks.indexWhere((t) => t.id == taskId);
+    if (index == -1) return;
+    final current = _tasks[index];
+    _tasks[index] = current.copyWith(isCompleted: !current.isCompleted);
+    await _persistTasks();
+    notifyListeners();
+  }
+
+  Future<CleanupTask> addTask({
+    required String campaignId,
+    required String title,
+    required String assigneeName,
+    required String dueLabel,
+  }) async {
+    final task = CleanupTask(
+      id: 'task_${DateTime.now().microsecondsSinceEpoch}',
+      campaignId: campaignId,
+      title: title.trim(),
+      assigneeName:
+          assigneeName.trim().isEmpty ? 'Volunteer Team' : assigneeName.trim(),
+      dueLabel: dueLabel.trim().isEmpty ? 'Upcoming' : dueLabel.trim(),
+    );
+    _tasks.insert(0, task);
+    await _persistTasks();
+    notifyListeners();
+    return task;
+  }
+
+  Future<void> _persistCampaigns() {
     final encoded = jsonEncode(_campaigns.map((c) => c.toJson()).toList());
     return _storage.setString(AppConstants.campaignsStorageKey, encoded);
+  }
+
+  Future<void> _persistTasks() {
+    final encoded = jsonEncode(_tasks.map((t) => t.toJson()).toList());
+    return _storage.setString(AppConstants.tasksStorageKey, encoded);
   }
 
   static List<CleanupCampaign> _seedCampaigns() => const [
@@ -210,6 +320,69 @@ class CampaignService extends ChangeNotifier {
           badgeLabel: 'Family Friendly',
           joinedCount: 12,
           maxVolunteers: 25,
+        ),
+      ];
+
+  static List<CleanupTask> _seedTasks() => const [
+        CleanupTask(
+          id: 't_gloves',
+          campaignId: 'marina_sunrise',
+          title: 'Pack 50 pairs of reusable gloves & sacks',
+          assigneeName: 'Ananya R.',
+          dueLabel: 'Done · Dec 28',
+          isCompleted: true,
+        ),
+        CleanupTask(
+          id: 't_permits',
+          campaignId: 'marina_sunrise',
+          title: 'Confirm Zone 4 municipal permit',
+          assigneeName: 'Karthik M.',
+          dueLabel: 'Done · Dec 27',
+          isCompleted: true,
+        ),
+        CleanupTask(
+          id: 't_segregation',
+          campaignId: 'marina_sunrise',
+          title: 'Set up wet/dry waste sorting bins',
+          assigneeName: 'Priya S.',
+          dueLabel: 'Due Jan 2',
+        ),
+        CleanupTask(
+          id: 't_water',
+          campaignId: 'guindy_park',
+          title: 'Arrange drinking water refill station',
+          assigneeName: 'Rohan V.',
+          dueLabel: 'Due Jan 3',
+        ),
+        CleanupTask(
+          id: 't_briefing',
+          campaignId: 'guindy_park',
+          title: 'Share safety briefing PDF with squad',
+          assigneeName: 'Divya K.',
+          dueLabel: 'Done · Dec 28',
+          isCompleted: true,
+        ),
+        CleanupTask(
+          id: 't_pickup',
+          campaignId: 'adyar_riverbank',
+          title: 'Coordinate recycling van pickup slot',
+          assigneeName: 'Suresh B.',
+          dueLabel: 'Due Jan 9',
+        ),
+        CleanupTask(
+          id: 't_signage',
+          campaignId: 'adyar_riverbank',
+          title: 'Print eco-park directional signage',
+          assigneeName: 'Meena T.',
+          dueLabel: 'Done · Dec 26',
+          isCompleted: true,
+        ),
+        CleanupTask(
+          id: 't_saplings',
+          campaignId: 'besant_street',
+          title: 'Pick up 25 native shade saplings',
+          assigneeName: 'Arjun P.',
+          dueLabel: 'Due Jan 10',
         ),
       ];
 }

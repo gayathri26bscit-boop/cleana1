@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../services/auth_service.dart';
 import '../../services/campaign_service.dart';
 import '../../services/theme_service.dart';
+import '../dashboard/dashboard_screen.dart';
 import '../home/home_screen.dart';
 import '../home/widgets/campaign_list_tile.dart';
 import '../home/widgets/create_campaign_sheet.dart';
@@ -70,7 +71,7 @@ class _AppShellState extends State<AppShell> {
             onOpenTab: (index) => setState(() => _selectedIndex = index),
           ),
           _ExploreTab(campaignService: widget.campaignService),
-          _ImpactTab(campaignService: widget.campaignService),
+          DashboardScreen(campaignService: widget.campaignService),
           _ProfileTab(
             authService: widget.authService,
             campaignService: widget.campaignService,
@@ -100,9 +101,9 @@ class _AppShellState extends State<AppShell> {
             label: 'Explore',
           ),
           NavigationDestination(
-            icon: Icon(Icons.bar_chart_outlined),
-            selectedIcon: Icon(Icons.bar_chart_rounded),
-            label: 'Impact',
+            icon: Icon(Icons.dashboard_outlined),
+            selectedIcon: Icon(Icons.dashboard_rounded),
+            label: 'Dashboard',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline_rounded),
@@ -142,101 +143,6 @@ class _ExploreTab extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-class _ImpactTab extends StatelessWidget {
-  const _ImpactTab({required this.campaignService});
-
-  final CampaignService campaignService;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: campaignService,
-      builder: (context, _) {
-        return Scaffold(
-          appBar: AppBar(title: const Text('Community Impact')),
-          body: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Your Participation',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _ImpactMetric(
-                              value: '${campaignService.joinedCampaignsCount}',
-                              label: 'Drives Joined',
-                            ),
-                          ),
-                          Expanded(
-                            child: _ImpactMetric(
-                              value:
-                                  '${campaignService.bookmarkedCampaignsCount}',
-                              label: 'Saved',
-                            ),
-                          ),
-                          Expanded(
-                            child: _ImpactMetric(
-                              value: '${campaignService.totalVolunteers}',
-                              label: 'Volunteers',
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _ImpactMetric extends StatelessWidget {
-  const _ImpactMetric({required this.value, required this.label});
-
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w900,
-            color: AppColors.primary,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            color: AppColors.textSecondary,
-          ),
-        ),
-      ],
     );
   }
 }

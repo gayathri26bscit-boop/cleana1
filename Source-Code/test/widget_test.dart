@@ -1,4 +1,5 @@
 import 'package:cleana/app.dart';
+import 'package:cleana/features/dashboard/dashboard_screen.dart';
 import 'package:cleana/services/auth_service.dart';
 import 'package:cleana/services/campaign_service.dart';
 import 'package:cleana/services/storage_service.dart';
@@ -62,5 +63,38 @@ void main() {
     expect(find.text('1,420 kg'), findsOneWidget);
     expect(find.text('Marina Beach Sunrise Drive'), findsOneWidget);
     expect(find.text('Join Drive'), findsOneWidget);
+  });
+
+  testWidgets('Dashboard tab displays all 4 KPI cards and toggles tasks',
+      (WidgetTester tester) async {
+    final s = await _buildServices(preSignIn: true);
+    await tester.pumpWidget(
+      CleanaApp(
+        authService: s.auth,
+        campaignService: s.campaigns,
+        themeService: s.theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Dashboard'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Total Campaigns'), findsOneWidget);
+    expect(find.text('Related Volunteers'), findsOneWidget);
+    expect(find.text('Completed Tasks'), findsOneWidget);
+    expect(find.text('Pending Tasks'), findsOneWidget);
+    expect(find.text('Task Completion'), findsOneWidget);
+    expect(find.text('99'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Volunteers by Campaign'),
+      200,
+      scrollable: find.descendant(
+        of: find.byType(DashboardScreen),
+        matching: find.byType(Scrollable),
+      ).first,
+    );
+    expect(find.text('Volunteers by Campaign'), findsOneWidget);
   });
 }
