@@ -36,6 +36,8 @@ class FeaturedCampaignCard extends StatelessWidget {
         children: [
           CampaignBanner(
             badgeLabel: campaign.badgeLabel,
+            category: campaign.category,
+            isFeatured: campaign.isFeatured,
             isBookmarked: campaign.isBookmarked,
             onBookmarkTap: onToggleBookmark,
           ),

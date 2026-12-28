@@ -166,4 +166,34 @@ void main() {
     expect(find.text('Phone Number'), findsOneWidget);
     expect(find.text('Address'), findsOneWidget);
   });
+
+  testWidgets(
+      'Campaigns tab lists banner images, descriptions & participate toggle',
+      (WidgetTester tester) async {
+    final s = await _buildServices(preSignIn: true);
+    await tester.pumpWidget(
+      CleanaApp(
+        authService: s.auth,
+        campaignService: s.campaigns,
+        volunteerService: s.volunteers,
+        themeService: s.theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Campaigns'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cleanup Campaigns'), findsOneWidget);
+    expect(find.textContaining('Morning shoreline cleanup'), findsWidgets);
+    expect(find.text('Participate'), findsWidgets);
+
+    final firstParticipate = find.text('Participate').first;
+    await tester.ensureVisible(firstParticipate);
+    await tester.pumpAndSettle();
+    await tester.tap(firstParticipate);
+    await tester.pumpAndSettle();
+
+    expect(find.text('43 / 50 participating'), findsOneWidget);
+  });
 }

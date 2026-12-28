@@ -303,6 +303,8 @@ class CampaignService extends ChangeNotifier {
           badgeLabel: 'Open',
           joinedCount: 18,
           maxVolunteers: 30,
+          description:
+              'Clear plastic bottles and wrappers along shaded walking trails and picnic lawns. Bring a refillable water bottle.',
         ),
         CleanupCampaign(
           id: 'adyar_riverbank',
@@ -314,6 +316,8 @@ class CampaignService extends ChangeNotifier {
           badgeLabel: 'Supplies Provided',
           joinedCount: 27,
           maxVolunteers: 40,
+          description:
+              'Restore the wetland edge by collecting floating debris and sorting recyclables with our river conservation crew.',
           isJoined: true,
         ),
         CleanupCampaign(
@@ -326,6 +330,8 @@ class CampaignService extends ChangeNotifier {
           badgeLabel: 'Family Friendly',
           joinedCount: 12,
           maxVolunteers: 25,
+          description:
+              'Sweep footpaths, clear litter around tree pits, and water newly planted saplings along 2nd Avenue.',
         ),
       ];
 

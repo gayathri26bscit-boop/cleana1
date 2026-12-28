@@ -7,10 +7,10 @@ import '../../services/auth_service.dart';
 import '../../services/campaign_service.dart';
 import '../../services/theme_service.dart';
 import '../../services/volunteer_service.dart';
+import '../campaigns/campaign_list_screen.dart';
 import '../campaigns/campaign_registration_screen.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../home/home_screen.dart';
-import '../home/widgets/campaign_list_tile.dart';
 import '../volunteers/volunteer_registration_screen.dart';
 
 /// Root bottom-navigation shell shown after authentication.
@@ -90,7 +90,10 @@ class _AppShellState extends State<AppShell> {
             onRegisterVolunteer: _openVolunteerRegistration,
             onOpenTab: (index) => setState(() => _selectedIndex = index),
           ),
-          _ExploreTab(campaignService: widget.campaignService),
+          CampaignListScreen(
+            campaignService: widget.campaignService,
+            onCreateCampaign: _openRegistrationPage,
+          ),
           DashboardScreen(campaignService: widget.campaignService),
           _ProfileTab(
             authService: widget.authService,
@@ -118,9 +121,9 @@ class _AppShellState extends State<AppShell> {
             label: 'Home',
           ),
           NavigationDestination(
-            icon: Icon(Icons.explore_outlined),
-            selectedIcon: Icon(Icons.explore_rounded),
-            label: 'Explore',
+            icon: Icon(Icons.campaign_outlined),
+            selectedIcon: Icon(Icons.campaign_rounded),
+            label: 'Campaigns',
           ),
           NavigationDestination(
             icon: Icon(Icons.dashboard_outlined),
@@ -134,37 +137,6 @@ class _AppShellState extends State<AppShell> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _ExploreTab extends StatelessWidget {
-  const _ExploreTab({required this.campaignService});
-
-  final CampaignService campaignService;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: campaignService,
-      builder: (context, _) {
-        final campaigns = campaignService.allCampaigns;
-        return Scaffold(
-          appBar: AppBar(title: const Text('Explore Campaigns')),
-          body: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
-            itemCount: campaigns.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 10),
-            itemBuilder: (context, index) {
-              final item = campaigns[index];
-              return CampaignListTile(
-                campaign: item,
-                onToggleJoin: () => campaignService.toggleJoin(item.id),
-              );
-            },
-          ),
-        );
-      },
     );
   }
 }
