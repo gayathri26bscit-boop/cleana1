@@ -671,6 +671,8 @@ void main() {
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).last, const Offset(0, -180));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Community Announcements'));
     await tester.pumpAndSettle();
 
@@ -789,5 +791,34 @@ void main() {
       scrollable: find.byType(Scrollable).last,
     );
     expect(find.text('Operational Reports'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Campaign report page displays activities, volunteers, complaints & logs',
+      (WidgetTester tester) async {
+    final s = await _buildServices(preSignIn: true);
+    await tester.pumpWidget(
+      CleanaApp(
+        authService: s.auth,
+        campaignService: s.campaigns,
+        volunteerService: s.volunteers,
+        attendanceService: s.attendance,
+        notificationService: s.notifications,
+        complaintService: s.complaints,
+        wasteService: s.waste,
+        feedbackService: s.feedback,
+        themeService: s.theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Campaign Report'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('EXECUTIVE SUMMARY'), findsOneWidget);
+    expect(find.text('Completed Activities'), findsOneWidget);
+    expect(find.text('All Cleanup Campaigns'), findsOneWidget);
   });
 }

@@ -30,6 +30,7 @@ class AdminDashboardScreen extends StatefulWidget {
     required this.onOpenFeedback,
     required this.onOpenAnnouncements,
     required this.onOpenProgress,
+    this.onOpenCampaignReport,
   });
 
   final CampaignService campaignService;
@@ -46,6 +47,7 @@ class AdminDashboardScreen extends StatefulWidget {
   final VoidCallback onOpenFeedback;
   final VoidCallback onOpenAnnouncements;
   final VoidCallback onOpenProgress;
+  final VoidCallback? onOpenCampaignReport;
 
   @override
   State<AdminDashboardScreen> createState() => _AdminDashboardScreenState();
@@ -540,6 +542,36 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                 ?.copyWith(fontWeight: FontWeight.w800),
                           ),
                           const SizedBox(height: 10),
+                          if (widget.onOpenCampaignReport != null) ...[
+                            Card(
+                              child: ListTile(
+                                leading: Container(
+                                  width: 40,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primary,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: const Icon(
+                                    Icons.summarize_outlined,
+                                    color: AppColors.white,
+                                  ),
+                                ),
+                                title: const Text(
+                                  'Full Campaign Report',
+                                  style: TextStyle(fontWeight: FontWeight.w800),
+                                ),
+                                subtitle: const Text(
+                                  'Activities, volunteers, complaints & logs',
+                                  style: TextStyle(fontSize: 12),
+                                ),
+                                trailing:
+                                    const Icon(Icons.chevron_right_rounded),
+                                onTap: widget.onOpenCampaignReport,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                          ],
                           Card(
                             child: ListTile(
                               leading: Container(

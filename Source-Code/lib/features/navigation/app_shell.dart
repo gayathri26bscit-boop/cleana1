@@ -27,6 +27,7 @@ import '../gallery/before_after_gallery_screen.dart';
 import '../home/home_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../recycling/recycling_awareness_screen.dart';
+import '../reports/campaign_report_screen.dart';
 import '../schedule/cleanup_schedule_screen.dart';
 import '../tasks/cleanup_checklist_screen.dart';
 import '../tasks/task_assignment_screen.dart';
@@ -119,6 +120,20 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  void _openCampaignReport() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => CampaignReportScreen(
+          campaignService: widget.campaignService,
+          volunteerService: widget.volunteerService,
+          complaintService: widget.complaintService,
+          wasteService: widget.wasteService,
+          feedbackService: widget.feedbackService,
+        ),
+      ),
+    );
+  }
+
   void _openAdminDashboard() {
     Navigator.of(context).push<void>(
       MaterialPageRoute(
@@ -137,6 +152,7 @@ class _AppShellState extends State<AppShell> {
           onOpenFeedback: _openFeedback,
           onOpenAnnouncements: _openAnnouncements,
           onOpenProgress: _openCampaignProgress,
+          onOpenCampaignReport: _openCampaignReport,
         ),
       ),
     );
@@ -385,6 +401,7 @@ class _AppShellState extends State<AppShell> {
                 onOpenProgress: _openCampaignProgress,
                 onOpenRecyclingGuide: _openRecyclingGuide,
                 onOpenAdminDashboard: _openAdminDashboard,
+                onOpenCampaignReport: _openCampaignReport,
               ),
             ],
           ),
@@ -453,6 +470,7 @@ class _ProfileTab extends StatelessWidget {
     required this.onOpenProgress,
     required this.onOpenRecyclingGuide,
     required this.onOpenAdminDashboard,
+    required this.onOpenCampaignReport,
   });
 
   final AuthService authService;
@@ -478,6 +496,7 @@ class _ProfileTab extends StatelessWidget {
   final VoidCallback onOpenProgress;
   final VoidCallback onOpenRecyclingGuide;
   final VoidCallback onOpenAdminDashboard;
+  final VoidCallback onOpenCampaignReport;
 
   @override
   Widget build(BuildContext context) {
@@ -533,6 +552,33 @@ class _ProfileTab extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.mintTint,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.summarize_outlined,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  title: const Text(
+                    'Campaign Report',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  subtitle: const Text(
+                    'Completed activities, volunteers & complaints',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: onOpenCampaignReport,
                 ),
               ),
               const SizedBox(height: 12),
