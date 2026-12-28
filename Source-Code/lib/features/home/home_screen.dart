@@ -24,6 +24,7 @@ class HomeScreen extends StatefulWidget {
     required this.onOpenTab,
     this.onOpenSchedule,
     this.onOpenNotifications,
+    this.onReportComplaint,
     this.unreadNotificationCount = 0,
   });
 
@@ -35,6 +36,7 @@ class HomeScreen extends StatefulWidget {
   final ValueChanged<int> onOpenTab;
   final VoidCallback? onOpenSchedule;
   final VoidCallback? onOpenNotifications;
+  final VoidCallback? onReportComplaint;
   final int unreadNotificationCount;
 
   @override
@@ -334,9 +336,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         QuickActionRow(
                           onHost: widget.onCreateCampaign,
                           onJoin: _scrollToUpcoming,
-                          onReport: () => _showSnack(
-                            'Spot Reporting will open in the Report flow.',
-                          ),
+                          onReport: widget.onReportComplaint ??
+                              () => _showSnack(
+                                    'Spot Reporting will open in the Report flow.',
+                                  ),
                           onSquads: widget.onRegisterVolunteer,
                         ),
                         const SizedBox(height: 14),

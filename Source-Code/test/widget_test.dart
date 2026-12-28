@@ -2,6 +2,7 @@ import 'package:cleana/app.dart';
 import 'package:cleana/features/dashboard/dashboard_screen.dart';
 import 'package:cleana/services/auth_service.dart';
 import 'package:cleana/services/campaign_service.dart';
+import 'package:cleana/services/complaint_service.dart';
 import 'package:cleana/services/notification_service.dart';
 import 'package:cleana/services/storage_service.dart';
 import 'package:cleana/services/theme_service.dart';
@@ -15,6 +16,7 @@ Future<
       CampaignService campaigns,
       VolunteerService volunteers,
       NotificationService notifications,
+      ComplaintService complaints,
       ThemeService theme,
     })> _buildServices({bool preSignIn = false}) async {
   final storage = InMemoryStorageService();
@@ -22,12 +24,14 @@ Future<
   final campaigns = CampaignService(storage);
   final volunteers = VolunteerService(storage);
   final notifications = NotificationService(storage);
+  final complaints = ComplaintService(storage);
   final theme = ThemeService(storage);
   await Future.wait([
     auth.load(),
     campaigns.load(),
     volunteers.load(),
     notifications.load(),
+    complaints.load(),
     theme.load(),
   ]);
   if (preSignIn) {
@@ -42,6 +46,7 @@ Future<
     campaigns: campaigns,
     volunteers: volunteers,
     notifications: notifications,
+    complaints: complaints,
     theme: theme,
   );
 }
@@ -56,6 +61,7 @@ void main() {
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
         notificationService: s.notifications,
+        complaintService: s.complaints,
         themeService: s.theme,
       ),
     );
@@ -80,6 +86,7 @@ void main() {
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
         notificationService: s.notifications,
+        complaintService: s.complaints,
         themeService: s.theme,
       ),
     );
@@ -100,6 +107,7 @@ void main() {
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
         notificationService: s.notifications,
+        complaintService: s.complaints,
         themeService: s.theme,
       ),
     );
@@ -135,6 +143,7 @@ void main() {
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
         notificationService: s.notifications,
+        complaintService: s.complaints,
         themeService: s.theme,
       ),
     );
@@ -160,6 +169,7 @@ void main() {
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
         notificationService: s.notifications,
+        complaintService: s.complaints,
         themeService: s.theme,
       ),
     );
@@ -187,6 +197,7 @@ void main() {
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
         notificationService: s.notifications,
+        complaintService: s.complaints,
         themeService: s.theme,
       ),
     );
@@ -217,6 +228,7 @@ void main() {
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
         notificationService: s.notifications,
+        complaintService: s.complaints,
         themeService: s.theme,
       ),
     );
@@ -245,6 +257,7 @@ void main() {
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
         notificationService: s.notifications,
+        complaintService: s.complaints,
         themeService: s.theme,
       ),
     );
@@ -271,6 +284,7 @@ void main() {
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
         notificationService: s.notifications,
+        complaintService: s.complaints,
         themeService: s.theme,
       ),
     );
@@ -308,6 +322,7 @@ void main() {
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
         notificationService: s.notifications,
+        complaintService: s.complaints,
         themeService: s.theme,
       ),
     );
@@ -340,6 +355,7 @@ void main() {
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
         notificationService: s.notifications,
+        complaintService: s.complaints,
         themeService: s.theme,
       ),
     );
@@ -374,6 +390,7 @@ void main() {
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
         notificationService: s.notifications,
+        complaintService: s.complaints,
         themeService: s.theme,
       ),
     );
@@ -394,5 +411,33 @@ void main() {
 
     expect(find.text('All caught up'), findsOneWidget);
     expect(s.notifications.unreadCount, 0);
+  });
+
+  testWidgets('Complaint registration page lets residents report unclean spots',
+      (WidgetTester tester) async {
+    final s = await _buildServices(preSignIn: true);
+    await tester.pumpWidget(
+      CleanaApp(
+        authService: s.auth,
+        campaignService: s.campaigns,
+        volunteerService: s.volunteers,
+        notificationService: s.notifications,
+        complaintService: s.complaints,
+        themeService: s.theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final reportBtn = find.text('Report');
+    await tester.ensureVisible(reportBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(reportBtn);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Report Unclean Place'), findsOneWidget);
+    expect(find.text('Issue Title'), findsOneWidget);
+    expect(find.text('Location'), findsOneWidget);
+    expect(find.text('Severity Level'), findsOneWidget);
+    expect(find.text('Description'), findsOneWidget);
   });
 }

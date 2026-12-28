@@ -6,6 +6,7 @@ import '../../models/cleanup_campaign.dart';
 import '../../models/volunteer_profile.dart';
 import '../../services/auth_service.dart';
 import '../../services/campaign_service.dart';
+import '../../services/complaint_service.dart';
 import '../../services/notification_service.dart';
 import '../../services/theme_service.dart';
 import '../../services/volunteer_service.dart';
@@ -13,6 +14,7 @@ import '../campaigns/campaign_details_screen.dart';
 import '../campaigns/campaign_list_screen.dart';
 import '../campaigns/campaign_registration_screen.dart';
 import '../campaigns/campaign_search_screen.dart';
+import '../complaints/complaint_registration_screen.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../home/home_screen.dart';
 import '../notifications/notifications_screen.dart';
@@ -29,6 +31,7 @@ class AppShell extends StatefulWidget {
     required this.campaignService,
     required this.volunteerService,
     required this.notificationService,
+    required this.complaintService,
     required this.themeService,
   });
 
@@ -36,6 +39,7 @@ class AppShell extends StatefulWidget {
   final CampaignService campaignService;
   final VolunteerService volunteerService;
   final NotificationService notificationService;
+  final ComplaintService complaintService;
   final ThemeService themeService;
 
   @override
@@ -87,6 +91,26 @@ class _AppShellState extends State<AppShell> {
       ..showSnackBar(
         SnackBar(content: Text('Welcome aboard, ${profile.name}!')),
       );
+  }
+
+  void _openComplaintRegistration() {
+    final reporter = widget.authService.currentUser?.displayName ?? 'Resident';
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => ComplaintRegistrationScreen(
+          complaintService: widget.complaintService,
+          reporterName: reporter,
+          onSubmitted: (report) {
+            widget.notificationService.addAnnouncement(
+              title: 'New Complaint: ${report.title}',
+              message:
+                  '${report.severity.label} severity ${report.category.label} reported at ${report.location}.',
+              type: NotificationType.update,
+            );
+          },
+        ),
+      ),
+    );
   }
 
   void _openNotifications() {
@@ -187,6 +211,7 @@ class _AppShellState extends State<AppShell> {
                 onOpenDetails: _openCampaignDetails,
                 onOpenSchedule: _openSchedule,
                 onOpenNotifications: _openNotifications,
+                onReportComplaint: _openComplaintRegistration,
                 unreadNotificationCount: unreadCount,
                 onOpenTab: (index) => setState(() => _selectedIndex = index),
               ),
@@ -206,6 +231,7 @@ class _AppShellState extends State<AppShell> {
                 campaignService: widget.campaignService,
                 volunteerService: widget.volunteerService,
                 notificationService: widget.notificationService,
+                complaintService: widget.complaintService,
                 themeService: widget.themeService,
                 onRegisterVolunteer: _openVolunteerRegistration,
                 onOpenVolunteerDashboard: _openVolunteerDashboard,
@@ -213,6 +239,7 @@ class _AppShellState extends State<AppShell> {
                 onOpenSchedule: _openSchedule,
                 onOpenSearch: _openCampaignSearch,
                 onOpenNotifications: _openNotifications,
+                onOpenComplaints: _openComplaintRegistration,
               ),
             ],
           ),
@@ -269,12 +296,15 @@ class _ProfileTab extends StatelessWidget {
     required this.onOpenSchedule,
     required this.onOpenSearch,
     required this.onOpenNotifications,
+    required this.complaintService,
+    required this.onOpenComplaints,
   });
 
   final AuthService authService;
   final CampaignService campaignService;
   final VolunteerService volunteerService;
   final NotificationService notificationService;
+  final ComplaintService complaintService;
   final ThemeService themeService;
   final VoidCallback onRegisterVolunteer;
   final VoidCallback onOpenVolunteerDashboard;
@@ -282,6 +312,7 @@ class _ProfileTab extends StatelessWidget {
   final VoidCallback onOpenSchedule;
   final VoidCallback onOpenSearch;
   final VoidCallback onOpenNotifications;
+  final VoidCallback onOpenComplaints;
 
   @override
   Widget build(BuildContext context) {
@@ -503,6 +534,33 @@ class _ProfileTab extends StatelessWidget {
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: onOpenNotifications,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.warningBg,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.report_problem_outlined,
+                      color: AppColors.warningFg,
+                    ),
+                  ),
+                  title: const Text(
+                    'Report Unclean Place',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    '${complaintService.openReportsCount} open complaint(s) awaiting cleanup',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: onOpenComplaints,
                 ),
               ),
               const SizedBox(height: 12),
