@@ -20,6 +20,7 @@ class DashboardScreen extends StatefulWidget {
     this.onOpenTaskAssignment,
     this.onOpenWasteTracking,
     this.onOpenChecklist,
+    this.onOpenAdminDashboard,
   });
 
   final CampaignService campaignService;
@@ -27,6 +28,7 @@ class DashboardScreen extends StatefulWidget {
   final VoidCallback? onOpenTaskAssignment;
   final VoidCallback? onOpenWasteTracking;
   final VoidCallback? onOpenChecklist;
+  final VoidCallback? onOpenAdminDashboard;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -104,6 +106,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
             actions: [
+              if (widget.onOpenAdminDashboard != null)
+                IconButton(
+                  tooltip: 'Admin Dashboard',
+                  onPressed: widget.onOpenAdminDashboard,
+                  icon: const Icon(Icons.admin_panel_settings_outlined),
+                ),
               if (widget.onOpenChecklist != null)
                 IconButton(
                   tooltip: 'Cleanup Checklist',

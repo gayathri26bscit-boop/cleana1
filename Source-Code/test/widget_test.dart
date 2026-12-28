@@ -638,6 +638,8 @@ void main() {
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).last, const Offset(0, -260));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Campaign Feedback'));
     await tester.pumpAndSettle();
 
@@ -736,5 +738,56 @@ void main() {
     expect(find.text('Sort Right for a Cleaner City'), findsOneWidget);
     expect(find.text('Waste Segregation Bins'), findsOneWidget);
     expect(find.text('Wet / Organic Waste'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Admin dashboard manages campaigns, volunteers, complaints & reports',
+      (WidgetTester tester) async {
+    final s = await _buildServices(preSignIn: true);
+    await tester.pumpWidget(
+      CleanaApp(
+        authService: s.auth,
+        campaignService: s.campaigns,
+        volunteerService: s.volunteers,
+        attendanceService: s.attendance,
+        notificationService: s.notifications,
+        complaintService: s.complaints,
+        wasteService: s.waste,
+        feedbackService: s.feedback,
+        themeService: s.theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Dashboard'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Admin Dashboard'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Administrator Control Center'), findsOneWidget);
+    expect(find.text('Campaigns'), findsWidgets);
+    expect(find.text('Volunteers'), findsWidgets);
+    expect(find.text('Complaints'), findsWidgets);
+    expect(find.text('Reports'), findsWidgets);
+
+    final reportsTab = find.text('Reports').last;
+    await tester.scrollUntilVisible(
+      reportsTab,
+      200,
+      scrollable: find.descendant(
+        of: find.byType(ListView).last,
+        matching: find.byType(Scrollable),
+      ).first,
+    );
+    await tester.ensureVisible(reportsTab);
+    await tester.pumpAndSettle();
+    await tester.tap(reportsTab);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Operational Reports'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Operational Reports'), findsOneWidget);
   });
 }

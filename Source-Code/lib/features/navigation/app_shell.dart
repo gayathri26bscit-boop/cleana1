@@ -13,6 +13,7 @@ import '../../services/notification_service.dart';
 import '../../services/theme_service.dart';
 import '../../services/volunteer_service.dart';
 import '../../services/waste_service.dart';
+import '../admin/admin_dashboard_screen.dart';
 import '../announcements/community_announcements_screen.dart';
 import '../campaigns/campaign_details_screen.dart';
 import '../campaigns/campaign_list_screen.dart';
@@ -114,6 +115,29 @@ class _AppShellState extends State<AppShell> {
     Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => const BeforeAfterGalleryScreen(),
+      ),
+    );
+  }
+
+  void _openAdminDashboard() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => AdminDashboardScreen(
+          campaignService: widget.campaignService,
+          volunteerService: widget.volunteerService,
+          complaintService: widget.complaintService,
+          wasteService: widget.wasteService,
+          feedbackService: widget.feedbackService,
+          onCreateCampaign: _openRegistrationPage,
+          onOpenCampaignDetails: _openCampaignDetails,
+          onRegisterVolunteer: _openVolunteerRegistration,
+          onOpenTaskAssignment: _openTaskAssignment,
+          onOpenAttendance: _openAttendance,
+          onOpenWasteTracking: _openWasteTracking,
+          onOpenFeedback: _openFeedback,
+          onOpenAnnouncements: _openAnnouncements,
+          onOpenProgress: _openCampaignProgress,
+        ),
       ),
     );
   }
@@ -335,6 +359,7 @@ class _AppShellState extends State<AppShell> {
                 onOpenTaskAssignment: _openTaskAssignment,
                 onOpenWasteTracking: _openWasteTracking,
                 onOpenChecklist: _openChecklist,
+                onOpenAdminDashboard: _openAdminDashboard,
               ),
               _ProfileTab(
                 authService: widget.authService,
@@ -359,6 +384,7 @@ class _AppShellState extends State<AppShell> {
                 onOpenAnnouncements: _openAnnouncements,
                 onOpenProgress: _openCampaignProgress,
                 onOpenRecyclingGuide: _openRecyclingGuide,
+                onOpenAdminDashboard: _openAdminDashboard,
               ),
             ],
           ),
@@ -426,6 +452,7 @@ class _ProfileTab extends StatelessWidget {
     required this.onOpenAnnouncements,
     required this.onOpenProgress,
     required this.onOpenRecyclingGuide,
+    required this.onOpenAdminDashboard,
   });
 
   final AuthService authService;
@@ -450,6 +477,7 @@ class _ProfileTab extends StatelessWidget {
   final VoidCallback onOpenAnnouncements;
   final VoidCallback onOpenProgress;
   final VoidCallback onOpenRecyclingGuide;
+  final VoidCallback onOpenAdminDashboard;
 
   @override
   Widget build(BuildContext context) {
@@ -505,6 +533,33 @@ class _ProfileTab extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.admin_panel_settings_rounded,
+                      color: AppColors.white,
+                    ),
+                  ),
+                  title: const Text(
+                    'Admin Dashboard',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  subtitle: const Text(
+                    'Manage campaigns, volunteers, complaints & reports',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: onOpenAdminDashboard,
                 ),
               ),
               const SizedBox(height: 12),
