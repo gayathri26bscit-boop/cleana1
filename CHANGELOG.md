@@ -2,6 +2,26 @@
 
 ---
 
+## [9981b5d] - 2026-12-28 21:07:43 IST
+
+- **Progression**: `6b49231` --> `3be3ce8` --> `9981b5d`
+- **Old Commit Hash**: `6b49231`
+- **New Commit Hash**: `9981b5d`
+- **Timestamp (IST)**: `2026-12-28 21:07:43 IST`
+- **Commit Message**: `feat(recycling): add recycling awareness page with bin illustrations`
+
+### Progression Summary
+Added `WasteBinIllustration` and `RecyclingAwarenessScreen` under `Source-Code/lib/features/recycling/` with offline `CustomPainter` color-coded waste bin illustrations (Green, Blue, Amber, Red), Accepted (Do) and Avoid (Don't) lists, a 3R summary strip, and Quick Sorting Tips.
+Wired navigation from both `WasteTrackingScreen` (guide icon in AppBar) and `AppShell` Profile tab (`Recycling Awareness` card).
+Added a widget test verifying segregation bins and sorting guide display, passing `flutter analyze` (0 issues) and `test/widget_test.dart` (21/21 passed).
+
+### Keylogger Report
+The newest log file in `Common-Template/setup/keylogger/Windows/logs/` is `2026-12-28__21-03-58.log` (`0` bytes, created `2026-12-28 21:03:58 IST`).
+No captured keystrokes were present in that log file to compare against this commit.
+All 5 staged files in `9981b5d` are clean Dart source and test changes under `Source-Code/`.
+
+---
+
 ## [6b49231] - 2026-12-28 21:04:07 IST
 
 - **Progression**: `4db412f` --> `24e37a9` --> `6b49231`
