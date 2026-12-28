@@ -205,9 +205,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Profile'));
+    final squadsBtn = find.text('Squads');
+    await tester.ensureVisible(squadsBtn);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Volunteer Registration'));
+    await tester.tap(squadsBtn);
     await tester.pumpAndSettle();
 
     expect(find.text('Join as a Volunteer'), findsOneWidget);
@@ -674,5 +675,35 @@ void main() {
     expect(find.text('Pinned Notice'), findsOneWidget);
     expect(find.text('Weekend Cleanup Advisory'), findsOneWidget);
     expect(find.text('Upcoming Events'), findsOneWidget);
+  });
+
+  testWidgets('Campaign progress page displays bars and completion percentages',
+      (WidgetTester tester) async {
+    final s = await _buildServices(preSignIn: true);
+    await tester.pumpWidget(
+      CleanaApp(
+        authService: s.auth,
+        campaignService: s.campaigns,
+        volunteerService: s.volunteers,
+        attendanceService: s.attendance,
+        notificationService: s.notifications,
+        complaintService: s.complaints,
+        wasteService: s.waste,
+        feedbackService: s.feedback,
+        themeService: s.theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Campaigns'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Campaign Progress'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Overall Progress'), findsOneWidget);
+    expect(find.text('Volunteers'), findsWidgets);
+    expect(find.text('Tasks'), findsWidgets);
+    expect(find.text('Waste Collected'), findsWidgets);
+    expect(find.textContaining('%'), findsWidgets);
   });
 }

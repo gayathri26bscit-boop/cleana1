@@ -16,6 +16,7 @@ import '../../services/waste_service.dart';
 import '../announcements/community_announcements_screen.dart';
 import '../campaigns/campaign_details_screen.dart';
 import '../campaigns/campaign_list_screen.dart';
+import '../campaigns/campaign_progress_screen.dart';
 import '../campaigns/campaign_registration_screen.dart';
 import '../campaigns/campaign_search_screen.dart';
 import '../complaints/complaint_registration_screen.dart';
@@ -260,6 +261,18 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  void _openCampaignProgress() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => CampaignProgressScreen(
+          campaignService: widget.campaignService,
+          wasteService: widget.wasteService,
+          onOpenDetails: _openCampaignDetails,
+        ),
+      ),
+    );
+  }
+
   void _openCampaignDetails(CleanupCampaign campaign) {
     final user = widget.authService.currentUser;
     Navigator.of(context).push<void>(
@@ -304,6 +317,7 @@ class _AppShellState extends State<AppShell> {
                 onCreateCampaign: _openRegistrationPage,
                 onOpenDetails: _openCampaignDetails,
                 onOpenSearch: _openCampaignSearch,
+                onOpenProgress: _openCampaignProgress,
               ),
               DashboardScreen(
                 campaignService: widget.campaignService,
@@ -333,6 +347,7 @@ class _AppShellState extends State<AppShell> {
                 onOpenChecklist: _openChecklist,
                 onOpenFeedback: _openFeedback,
                 onOpenAnnouncements: _openAnnouncements,
+                onOpenProgress: _openCampaignProgress,
               ),
             ],
           ),
@@ -398,6 +413,7 @@ class _ProfileTab extends StatelessWidget {
     required this.onOpenChecklist,
     required this.onOpenFeedback,
     required this.onOpenAnnouncements,
+    required this.onOpenProgress,
   });
 
   final AuthService authService;
@@ -420,6 +436,7 @@ class _ProfileTab extends StatelessWidget {
   final VoidCallback onOpenChecklist;
   final VoidCallback onOpenFeedback;
   final VoidCallback onOpenAnnouncements;
+  final VoidCallback onOpenProgress;
 
   @override
   Widget build(BuildContext context) {
@@ -475,6 +492,33 @@ class _ProfileTab extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.mintTint,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.trending_up_rounded,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  title: const Text(
+                    'Campaign Progress',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Progress bars & completion percentages',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: onOpenProgress,
                 ),
               ),
               const SizedBox(height: 12),
