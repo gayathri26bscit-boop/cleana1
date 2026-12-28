@@ -4,16 +4,28 @@ import 'package:cleana/services/auth_service.dart';
 import 'package:cleana/services/campaign_service.dart';
 import 'package:cleana/services/storage_service.dart';
 import 'package:cleana/services/theme_service.dart';
+import 'package:cleana/services/volunteer_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-Future<({AuthService auth, CampaignService campaigns, ThemeService theme})>
-    _buildServices({bool preSignIn = false}) async {
+Future<
+    ({
+      AuthService auth,
+      CampaignService campaigns,
+      VolunteerService volunteers,
+      ThemeService theme,
+    })> _buildServices({bool preSignIn = false}) async {
   final storage = InMemoryStorageService();
   final auth = AuthService(storage);
   final campaigns = CampaignService(storage);
+  final volunteers = VolunteerService(storage);
   final theme = ThemeService(storage);
-  await Future.wait([auth.load(), campaigns.load(), theme.load()]);
+  await Future.wait([
+    auth.load(),
+    campaigns.load(),
+    volunteers.load(),
+    theme.load(),
+  ]);
   if (preSignIn) {
     await auth.signUp(
       username: 'gayathri_green',
@@ -21,7 +33,12 @@ Future<({AuthService auth, CampaignService campaigns, ThemeService theme})>
       password: 'Password1!',
     );
   }
-  return (auth: auth, campaigns: campaigns, theme: theme);
+  return (
+    auth: auth,
+    campaigns: campaigns,
+    volunteers: volunteers,
+    theme: theme,
+  );
 }
 
 void main() {
@@ -32,6 +49,7 @@ void main() {
       CleanaApp(
         authService: s.auth,
         campaignService: s.campaigns,
+        volunteerService: s.volunteers,
         themeService: s.theme,
       ),
     );
@@ -54,6 +72,7 @@ void main() {
       CleanaApp(
         authService: s.auth,
         campaignService: s.campaigns,
+        volunteerService: s.volunteers,
         themeService: s.theme,
       ),
     );
@@ -72,6 +91,7 @@ void main() {
       CleanaApp(
         authService: s.auth,
         campaignService: s.campaigns,
+        volunteerService: s.volunteers,
         themeService: s.theme,
       ),
     );
@@ -105,6 +125,7 @@ void main() {
       CleanaApp(
         authService: s.auth,
         campaignService: s.campaigns,
+        volunteerService: s.volunteers,
         themeService: s.theme,
       ),
     );
@@ -119,5 +140,30 @@ void main() {
     expect(find.text('Time'), findsOneWidget);
     expect(find.text('Location'), findsOneWidget);
     expect(find.text('Description'), findsOneWidget);
+  });
+
+  testWidgets('Volunteer registration page displays name, email, phone & address',
+      (WidgetTester tester) async {
+    final s = await _buildServices(preSignIn: true);
+    await tester.pumpWidget(
+      CleanaApp(
+        authService: s.auth,
+        campaignService: s.campaigns,
+        volunteerService: s.volunteers,
+        themeService: s.theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Volunteer Registration'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Join as a Volunteer'), findsOneWidget);
+    expect(find.text('Full Name'), findsOneWidget);
+    expect(find.text('Email Address'), findsOneWidget);
+    expect(find.text('Phone Number'), findsOneWidget);
+    expect(find.text('Address'), findsOneWidget);
   });
 }

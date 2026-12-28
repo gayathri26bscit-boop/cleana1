@@ -8,6 +8,7 @@ abstract final class AppConstants {
   static const String activeUserStorageKey = 'cleana_active_user_v1';
   static const String campaignsStorageKey = 'cleana_campaigns_v1';
   static const String tasksStorageKey = 'cleana_tasks_v1';
+  static const String volunteersStorageKey = 'cleana_volunteers_v1';
   static const String themeModeStorageKey = 'cleana_theme_mode_v1';
 
   // Spacing tokens

@@ -36,6 +36,40 @@ abstract final class Validators {
     return null;
   }
 
+  static String? validateFullName(String? value) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      return 'Please enter your full name.';
+    }
+    if (trimmed.length < 2) {
+      return 'Name must be at least 2 characters.';
+    }
+    return null;
+  }
+
+  static String? validatePhoneNumber(String? value) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      return 'Please enter your phone number.';
+    }
+    final digitsOnly = trimmed.replaceAll(RegExp(r'[\s+\-()]'), '');
+    if (!RegExp(r'^\d{7,15}$').hasMatch(digitsOnly)) {
+      return 'Enter a valid phone number (7–15 digits).';
+    }
+    return null;
+  }
+
+  static String? validateAddress(String? value) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      return 'Please enter your address.';
+    }
+    if (trimmed.length < 8) {
+      return 'Enter a complete address (8+ characters).';
+    }
+    return null;
+  }
+
   /// Returns a password strength score from 0 (empty) to 4 (strong).
   static int passwordStrength(String password) {
     if (password.isEmpty) return 0;

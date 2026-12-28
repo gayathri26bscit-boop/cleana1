@@ -5,6 +5,7 @@ import 'services/auth_service.dart';
 import 'services/campaign_service.dart';
 import 'services/storage_service.dart';
 import 'services/theme_service.dart';
+import 'services/volunteer_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -12,11 +13,13 @@ Future<void> main() async {
   final storage = await SharedPreferencesStorageService.init();
   final authService = AuthService(storage);
   final campaignService = CampaignService(storage);
+  final volunteerService = VolunteerService(storage);
   final themeService = ThemeService(storage);
 
   await Future.wait([
     authService.load(),
     campaignService.load(),
+    volunteerService.load(),
     themeService.load(),
   ]);
 
@@ -24,6 +27,7 @@ Future<void> main() async {
     CleanaApp(
       authService: authService,
       campaignService: campaignService,
+      volunteerService: volunteerService,
       themeService: themeService,
     ),
   );

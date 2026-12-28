@@ -2,13 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../models/cleanup_campaign.dart';
+import '../../models/volunteer_profile.dart';
 import '../../services/auth_service.dart';
 import '../../services/campaign_service.dart';
 import '../../services/theme_service.dart';
+import '../../services/volunteer_service.dart';
 import '../campaigns/campaign_registration_screen.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../home/home_screen.dart';
 import '../home/widgets/campaign_list_tile.dart';
+import '../volunteers/volunteer_registration_screen.dart';
 
 /// Root bottom-navigation shell shown after authentication.
 class AppShell extends StatefulWidget {
@@ -16,11 +19,13 @@ class AppShell extends StatefulWidget {
     super.key,
     required this.authService,
     required this.campaignService,
+    required this.volunteerService,
     required this.themeService,
   });
 
   final AuthService authService;
   final CampaignService campaignService;
+  final VolunteerService volunteerService;
   final ThemeService themeService;
 
   @override
@@ -48,6 +53,28 @@ class _AppShellState extends State<AppShell> {
       );
   }
 
+  Future<void> _openVolunteerRegistration() async {
+    final user = widget.authService.currentUser;
+    final profile = await Navigator.of(context).push<VolunteerProfile>(
+      MaterialPageRoute(
+        builder: (_) => VolunteerRegistrationScreen(
+          volunteerService: widget.volunteerService,
+          campaigns: widget.campaignService.allCampaigns,
+          initialName: user?.displayName ?? '',
+          initialEmail: user?.email ?? '',
+        ),
+      ),
+    );
+    if (profile == null || !mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Welcome aboard, ${profile.name}!'),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = widget.authService.currentUser;
@@ -60,6 +87,7 @@ class _AppShellState extends State<AppShell> {
             campaignService: widget.campaignService,
             user: user,
             onCreateCampaign: _openRegistrationPage,
+            onRegisterVolunteer: _openVolunteerRegistration,
             onOpenTab: (index) => setState(() => _selectedIndex = index),
           ),
           _ExploreTab(campaignService: widget.campaignService),
@@ -67,7 +95,9 @@ class _AppShellState extends State<AppShell> {
           _ProfileTab(
             authService: widget.authService,
             campaignService: widget.campaignService,
+            volunteerService: widget.volunteerService,
             themeService: widget.themeService,
+            onRegisterVolunteer: _openVolunteerRegistration,
           ),
         ],
       ),
@@ -143,83 +173,122 @@ class _ProfileTab extends StatelessWidget {
   const _ProfileTab({
     required this.authService,
     required this.campaignService,
+    required this.volunteerService,
     required this.themeService,
+    required this.onRegisterVolunteer,
   });
 
   final AuthService authService;
   final CampaignService campaignService;
+  final VolunteerService volunteerService;
   final ThemeService themeService;
+  final VoidCallback onRegisterVolunteer;
 
   @override
   Widget build(BuildContext context) {
     final user = authService.currentUser;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 28,
-                    backgroundColor: AppColors.primary,
-                    child: Text(
-                      user?.initials ?? 'CL',
-                      style: const TextStyle(
-                        color: AppColors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          user?.displayName ?? 'Volunteer',
+    return ListenableBuilder(
+      listenable: volunteerService,
+      builder: (context, _) {
+        final registered = volunteerService.allVolunteers;
+        return Scaffold(
+          appBar: AppBar(title: const Text('Profile')),
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 28,
+                        backgroundColor: AppColors.primary,
+                        child: Text(
+                          user?.initials ?? 'CL',
                           style: const TextStyle(
-                            fontSize: 16,
+                            color: AppColors.white,
+                            fontSize: 18,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          user?.email ?? '',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: AppColors.textSecondary,
-                          ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              user?.displayName ?? 'Volunteer',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              user?.email ?? '',
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.mintTint,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.volunteer_activism_outlined,
+                      color: AppColors.primary,
                     ),
                   ),
-                ],
+                  title: const Text(
+                    'Volunteer Registration',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    registered.isEmpty
+                        ? 'Register with name, email, phone & address'
+                        : '${registered.length} volunteer profile(s) registered',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: onRegisterVolunteer,
+                ),
               ),
-            ),
+              const SizedBox(height: 12),
+              Card(
+                child: SwitchListTile(
+                  title: const Text('Dark Mode'),
+                  subtitle: const Text('Toggle between light green & dark theme'),
+                  value: themeService.isDarkMode,
+                  activeThumbColor: AppColors.primary,
+                  onChanged: (_) => themeService.toggleLightDark(),
+                ),
+              ),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: authService.signOut,
+                icon: const Icon(Icons.logout_rounded),
+                label: const Text('Log Out'),
+              ),
+            ],
           ),
-          const SizedBox(height: 12),
-          Card(
-            child: SwitchListTile(
-              title: const Text('Dark Mode'),
-              subtitle: const Text('Toggle between light green & dark theme'),
-              value: themeService.isDarkMode,
-              activeThumbColor: AppColors.primary,
-              onChanged: (_) => themeService.toggleLightDark(),
-            ),
-          ),
-          const SizedBox(height: 16),
-          OutlinedButton.icon(
-            onPressed: authService.signOut,
-            icon: const Icon(Icons.logout_rounded),
-            label: const Text('Log Out'),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

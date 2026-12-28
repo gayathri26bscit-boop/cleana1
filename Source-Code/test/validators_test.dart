@@ -24,5 +24,22 @@ void main() {
       expect(Validators.passwordStrength('Abcdef12!'), 4);
       expect(Validators.passwordStrengthLabel(4), 'Strong');
     });
+
+    test('validates volunteer full name, phone number, and address', () {
+      expect(Validators.validateFullName(''), isNotNull);
+      expect(Validators.validateFullName('A'), isNotNull);
+      expect(Validators.validateFullName('Gayathri Raman'), isNull);
+
+      expect(Validators.validatePhoneNumber(''), isNotNull);
+      expect(Validators.validatePhoneNumber('1234'), isNotNull);
+      expect(Validators.validatePhoneNumber('+91 98765 43210'), isNull);
+
+      expect(Validators.validateAddress(''), isNotNull);
+      expect(Validators.validateAddress('Short'), isNotNull);
+      expect(
+        Validators.validateAddress('12 Adyar Main Road, Chennai 600020'),
+        isNull,
+      );
+    });
   });
 }

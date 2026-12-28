@@ -19,12 +19,14 @@ class HomeScreen extends StatefulWidget {
     required this.campaignService,
     required this.user,
     required this.onCreateCampaign,
+    required this.onRegisterVolunteer,
     required this.onOpenTab,
   });
 
   final CampaignService campaignService;
   final UserAccount? user;
   final VoidCallback onCreateCampaign;
+  final VoidCallback onRegisterVolunteer;
   final ValueChanged<int> onOpenTab;
 
   @override
@@ -308,7 +310,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           onReport: () => _showSnack(
                             'Spot Reporting will open in the Report flow.',
                           ),
-                          onSquads: () => widget.onOpenTab(2),
+                          onSquads: widget.onRegisterVolunteer,
                         ),
                         const SizedBox(height: 14),
                         // Category Filter Chips

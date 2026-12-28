@@ -7,6 +7,7 @@ import 'features/navigation/app_shell.dart';
 import 'services/auth_service.dart';
 import 'services/campaign_service.dart';
 import 'services/theme_service.dart';
+import 'services/volunteer_service.dart';
 
 /// Root widget for Cleana wiring theme mode and auth-gated navigation.
 class CleanaApp extends StatelessWidget {
@@ -14,11 +15,13 @@ class CleanaApp extends StatelessWidget {
     super.key,
     required this.authService,
     required this.campaignService,
+    required this.volunteerService,
     required this.themeService,
   });
 
   final AuthService authService;
   final CampaignService campaignService;
+  final VolunteerService volunteerService;
   final ThemeService themeService;
 
   @override
@@ -36,6 +39,7 @@ class CleanaApp extends StatelessWidget {
               ? AppShell(
                   authService: authService,
                   campaignService: campaignService,
+                  volunteerService: volunteerService,
                   themeService: themeService,
                 )
               : AuthScreen(authService: authService),
