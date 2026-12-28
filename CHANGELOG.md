@@ -2,6 +2,26 @@
 
 ---
 
+## [2542953] - 2026-12-28 19:42:27 IST
+
+- **Progression**: `c6b705c` --> `27a46b1` --> `2542953`
+- **Old Commit Hash**: `c6b705c`
+- **New Commit Hash**: `2542953`
+- **Timestamp (IST)**: `2026-12-28 19:42:27 IST`
+- **Commit Message**: `feat(dashboard): add campaign metrics, charts, and task tracker`
+
+### Progression Summary
+Added a `CleanupTask` model and extended `CampaignService` with persisted campaign tasks, campaign scope filtering, and live KPI calculations for total campaigns, related volunteers, completed tasks, and pending tasks.
+Built the Dashboard UI under `Source-Code/lib/features/dashboard/` featuring a 2x2 KPI grid, a custom radial task-completion ring, a horizontal volunteers-by-campaign bar chart, a filterable task checklist, and an Add Task bottom sheet.
+Replaced the placeholder tab in `AppShell` with `DashboardScreen` and added unit/widget tests (verified with `flutter analyze` — 0 issues, and `flutter test` — 12/12 passed).
+
+### Keylogger Report
+The newest log file found in `Common-Template/setup/keylogger/Windows/logs/` is `2026-12-28__19-00-03.log`, which is still 0 bytes.
+No captured keystrokes were available in that log file to compare against this commit.
+All 12 staged files in `2542953` were clean Dart source and test changes under `Source-Code/`.
+
+---
+
 ## [c6b705c] - 2026-12-28 19:29:00 IST
 
 - **Progression**: `d834e95` --> `c6b705c`
