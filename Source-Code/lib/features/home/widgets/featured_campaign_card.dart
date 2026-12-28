@@ -78,6 +78,19 @@ class FeaturedCampaignCard extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                       ),
                 ),
+                if (campaign.description.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    campaign.description,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.35,
+                      color: secondaryText,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 8),
                 Row(
                   children: [

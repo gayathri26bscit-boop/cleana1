@@ -50,16 +50,24 @@ void main() {
       expect(bookmarked.isBookmarked, !originalSaved);
     });
 
-    test('creates a new campaign at the top of the feed', () async {
+    test('creates a new campaign with custom location and description',
+        () async {
       final created = await service.createCampaign(
         title: 'Kotturpuram Tree Drive',
         category: CampaignCategory.park,
-        dateLabel: 'Sun, Jan 25 · 7:00 AM',
+        dateLabel: 'Sun, Jan 25, 2027 · 7:00 AM',
+        location: 'Kotturpuram Eco Park Gate 1',
+        description: 'Community tree planting and litter sweep along the park.',
         maxVolunteers: 20,
         hostName: 'Gayathri',
       );
       expect(service.allCampaigns.first.id, created.id);
+      expect(created.location, 'Kotturpuram Eco Park Gate 1');
+      expect(created.description, contains('tree planting'));
       expect(created.isJoined, isTrue);
+
+      final roundTrip = CleanupCampaign.fromJson(created.toJson());
+      expect(roundTrip.description, created.description);
     });
 
     test('computes dashboard KPIs, scopes by campaign, and toggles tasks',

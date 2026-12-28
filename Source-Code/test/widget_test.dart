@@ -97,4 +97,27 @@ void main() {
     );
     expect(find.text('Volunteers by Campaign'), findsOneWidget);
   });
+
+  testWidgets('FAB opens campaign registration page with all required fields',
+      (WidgetTester tester) async {
+    final s = await _buildServices(preSignIn: true);
+    await tester.pumpWidget(
+      CleanaApp(
+        authService: s.auth,
+        campaignService: s.campaigns,
+        themeService: s.theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Register Campaign'), findsWidgets);
+    expect(find.text('Campaign Name'), findsOneWidget);
+    expect(find.text('Date'), findsOneWidget);
+    expect(find.text('Time'), findsOneWidget);
+    expect(find.text('Location'), findsOneWidget);
+    expect(find.text('Description'), findsOneWidget);
+  });
 }

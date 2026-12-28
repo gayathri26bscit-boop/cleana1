@@ -31,6 +31,7 @@ class CleanupCampaign {
     required this.badgeLabel,
     required this.joinedCount,
     required this.maxVolunteers,
+    this.description = '',
     this.isFeatured = false,
     this.isJoined = false,
     this.isBookmarked = false,
@@ -45,6 +46,7 @@ class CleanupCampaign {
   final String badgeLabel;
   final int joinedCount;
   final int maxVolunteers;
+  final String description;
   final bool isFeatured;
   final bool isJoined;
   final bool isBookmarked;
@@ -66,6 +68,7 @@ class CleanupCampaign {
     String? badgeLabel,
     int? joinedCount,
     int? maxVolunteers,
+    String? description,
     bool? isFeatured,
     bool? isJoined,
     bool? isBookmarked,
@@ -80,6 +83,7 @@ class CleanupCampaign {
       badgeLabel: badgeLabel ?? this.badgeLabel,
       joinedCount: joinedCount ?? this.joinedCount,
       maxVolunteers: maxVolunteers ?? this.maxVolunteers,
+      description: description ?? this.description,
       isFeatured: isFeatured ?? this.isFeatured,
       isJoined: isJoined ?? this.isJoined,
       isBookmarked: isBookmarked ?? this.isBookmarked,
@@ -96,6 +100,7 @@ class CleanupCampaign {
         'badgeLabel': badgeLabel,
         'joinedCount': joinedCount,
         'maxVolunteers': maxVolunteers,
+        'description': description,
         'isFeatured': isFeatured,
         'isJoined': isJoined,
         'isBookmarked': isBookmarked,
@@ -112,6 +117,7 @@ class CleanupCampaign {
       badgeLabel: json['badgeLabel'] as String? ?? 'Open',
       joinedCount: json['joinedCount'] as int? ?? 0,
       maxVolunteers: json['maxVolunteers'] as int? ?? 25,
+      description: json['description'] as String? ?? '',
       isFeatured: json['isFeatured'] as bool? ?? false,
       isJoined: json['isJoined'] as bool? ?? false,
       isBookmarked: json['isBookmarked'] as bool? ?? false,

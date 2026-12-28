@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../models/cleanup_campaign.dart';
 import '../../services/auth_service.dart';
 import '../../services/campaign_service.dart';
 import '../../services/theme_service.dart';
+import '../campaigns/campaign_registration_screen.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../home/home_screen.dart';
 import '../home/widgets/campaign_list_tile.dart';
-import '../home/widgets/create_campaign_sheet.dart';
 
 /// Root bottom-navigation shell shown after authentication.
 class AppShell extends StatefulWidget {
@@ -29,31 +30,22 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _selectedIndex = 0;
 
-  void _openCreateSheet() {
-    CreateCampaignSheet.show(
-      context,
-      onCreate: ({
-        required title,
-        required category,
-        required dateLabel,
-        required maxVolunteers,
-      }) async {
-        final created = await widget.campaignService.createCampaign(
-          title: title,
-          category: category,
-          dateLabel: dateLabel,
-          maxVolunteers: maxVolunteers,
+  Future<void> _openRegistrationPage() async {
+    final created = await Navigator.of(context).push<CleanupCampaign>(
+      MaterialPageRoute(
+        builder: (_) => CampaignRegistrationScreen(
+          campaignService: widget.campaignService,
           hostName: widget.authService.currentUser?.displayName ?? 'You',
-        );
-        if (!mounted) return;
-        setState(() => _selectedIndex = 0);
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(content: Text('Published "${created.title}"')),
-          );
-      },
+        ),
+      ),
     );
+    if (created == null || !mounted) return;
+    setState(() => _selectedIndex = 0);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text('Registered "${created.title}"')),
+      );
   }
 
   @override
@@ -67,7 +59,7 @@ class _AppShellState extends State<AppShell> {
           HomeScreen(
             campaignService: widget.campaignService,
             user: user,
-            onCreateCampaign: _openCreateSheet,
+            onCreateCampaign: _openRegistrationPage,
             onOpenTab: (index) => setState(() => _selectedIndex = index),
           ),
           _ExploreTab(campaignService: widget.campaignService),
@@ -83,7 +75,7 @@ class _AppShellState extends State<AppShell> {
         tooltip: 'Host cleanup drive',
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.white,
-        onPressed: _openCreateSheet,
+        onPressed: _openRegistrationPage,
         child: const Icon(Icons.add_rounded),
       ),
       bottomNavigationBar: NavigationBar(

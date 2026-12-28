@@ -211,18 +211,22 @@ class CampaignService extends ChangeNotifier {
     required String dateLabel,
     required int maxVolunteers,
     required String hostName,
+    String? location,
+    String description = '',
   }) async {
+    final resolvedLocation = (location ?? '').trim();
     final created = CleanupCampaign(
       id: 'drive_${DateTime.now().microsecondsSinceEpoch}',
       title: title.trim(),
       category: category,
       dateLabel:
           dateLabel.trim().isEmpty ? 'Upcoming Weekend' : dateLabel.trim(),
-      location: activeLocation,
+      location: resolvedLocation.isEmpty ? activeLocation : resolvedLocation,
       hostName: hostName.trim().isEmpty ? 'You' : hostName.trim(),
       badgeLabel: 'New',
       joinedCount: 1,
       maxVolunteers: maxVolunteers.clamp(5, 500),
+      description: description.trim(),
       isJoined: true,
     );
 
@@ -284,6 +288,8 @@ class CampaignService extends ChangeNotifier {
           badgeLabel: 'Filling Fast',
           joinedCount: 42,
           maxVolunteers: 50,
+          description:
+              'Morning shoreline cleanup focused on removing single-use plastics and fishing debris. Gloves and bags provided.',
           isFeatured: true,
           isBookmarked: true,
         ),
