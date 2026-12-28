@@ -2,6 +2,26 @@
 
 ---
 
+## [969ec92] - 2026-12-28 20:07:49 IST
+
+- **Progression**: `4a66249` --> `4803268` --> `969ec92`
+- **Old Commit Hash**: `4a66249`
+- **New Commit Hash**: `969ec92`
+- **Timestamp (IST)**: `2026-12-28 20:07:49 IST`
+- **Commit Message**: `feat(volunteers): add volunteer management dashboard with contacts and tasks`
+
+### Progression Summary
+Added `VolunteerDashboardScreen` and `VolunteerCard` under `Source-Code/lib/features/volunteers/` showing volunteer names, contact details (email, phone, address), assigned tasks with live completion toggles, summary KPIs, search, status filters, and an inline Assign Task action.
+Seeded 5 default community volunteers in `VolunteerService` matching existing campaign tasks, and added optional `initialAssignee` pre-fill to `AddTaskSheet`.
+Wired navigation from both `DashboardScreen` and `AppShell` Profile tab, verified cleanly with `flutter analyze` (0 issues) and `flutter test` (19/19 passed).
+
+### Keylogger Report
+The newest log file in `Common-Template/setup/keylogger/Windows/logs/` is `2026-12-28__20-02-39.log` (`0` bytes, created `2026-12-28 20:02:39 IST`).
+No captured keystrokes were present in that log file to compare against this commit.
+All 8 staged files in `969ec92` are clean Dart source and test changes under `Source-Code/`.
+
+---
+
 ## [4a66249] - 2026-12-28 20:02:51 IST
 
 - **Progression**: `94c5c0f` --> `2431203` --> `4a66249`
