@@ -10,6 +10,7 @@ import '../../services/volunteer_service.dart';
 import '../campaigns/campaign_details_screen.dart';
 import '../campaigns/campaign_list_screen.dart';
 import '../campaigns/campaign_registration_screen.dart';
+import '../campaigns/campaign_search_screen.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../home/home_screen.dart';
 import '../schedule/cleanup_schedule_screen.dart';
@@ -77,6 +78,17 @@ class _AppShellState extends State<AppShell> {
           content: Text('Welcome aboard, ${profile.name}!'),
         ),
       );
+  }
+
+  void _openCampaignSearch() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => CampaignSearchScreen(
+          campaignService: widget.campaignService,
+          onOpenDetails: _openCampaignDetails,
+        ),
+      ),
+    );
   }
 
   void _openSchedule() {
@@ -149,6 +161,7 @@ class _AppShellState extends State<AppShell> {
             campaignService: widget.campaignService,
             onCreateCampaign: _openRegistrationPage,
             onOpenDetails: _openCampaignDetails,
+            onOpenSearch: _openCampaignSearch,
           ),
           DashboardScreen(
             campaignService: widget.campaignService,
@@ -164,6 +177,7 @@ class _AppShellState extends State<AppShell> {
             onOpenVolunteerDashboard: _openVolunteerDashboard,
             onOpenTaskAssignment: _openTaskAssignment,
             onOpenSchedule: _openSchedule,
+            onOpenSearch: _openCampaignSearch,
           ),
         ],
       ),
@@ -214,6 +228,7 @@ class _ProfileTab extends StatelessWidget {
     required this.onOpenVolunteerDashboard,
     required this.onOpenTaskAssignment,
     required this.onOpenSchedule,
+    required this.onOpenSearch,
   });
 
   final AuthService authService;
@@ -224,6 +239,7 @@ class _ProfileTab extends StatelessWidget {
   final VoidCallback onOpenVolunteerDashboard;
   final VoidCallback onOpenTaskAssignment;
   final VoidCallback onOpenSchedule;
+  final VoidCallback onOpenSearch;
 
   @override
   Widget build(BuildContext context) {
@@ -389,6 +405,33 @@ class _ProfileTab extends StatelessWidget {
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: onOpenSchedule,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.mintTint,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.search_rounded,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  title: const Text(
+                    'Search Campaigns',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Find drives by name, date & location',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: onOpenSearch,
                 ),
               ),
               const SizedBox(height: 12),

@@ -315,4 +315,37 @@ void main() {
     expect(find.text('Drives on Jan 3, 2027'), findsOneWidget);
     expect(find.text('Marina Beach Sunrise Drive'), findsOneWidget);
   });
+
+  testWidgets('Search page filters campaigns by name, date, and location',
+      (WidgetTester tester) async {
+    final s = await _buildServices(preSignIn: true);
+    await tester.pumpWidget(
+      CleanaApp(
+        authService: s.auth,
+        campaignService: s.campaigns,
+        volunteerService: s.volunteers,
+        themeService: s.theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Campaigns'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Search Campaigns'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Campaign Name'), findsOneWidget);
+    expect(find.text('Date'), findsOneWidget);
+    expect(find.text('Location'), findsOneWidget);
+    expect(find.text('4 campaigns found'), findsOneWidget);
+
+    await tester.enterText(
+      find.byType(TextField).first,
+      'Guindy',
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 campaign found'), findsOneWidget);
+    expect(find.text('Guindy Park Plastic Sweep'), findsOneWidget);
+  });
 }

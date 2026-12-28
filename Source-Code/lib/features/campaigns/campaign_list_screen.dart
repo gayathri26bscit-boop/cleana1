@@ -13,11 +13,13 @@ class CampaignListScreen extends StatefulWidget {
     required this.campaignService,
     required this.onCreateCampaign,
     required this.onOpenDetails,
+    this.onOpenSearch,
   });
 
   final CampaignService campaignService;
   final VoidCallback onCreateCampaign;
   final ValueChanged<CleanupCampaign> onOpenDetails;
+  final VoidCallback? onOpenSearch;
 
   @override
   State<CampaignListScreen> createState() => _CampaignListScreenState();
@@ -89,6 +91,12 @@ class _CampaignListScreenState extends State<CampaignListScreen> {
               ),
             ),
             actions: [
+              if (widget.onOpenSearch != null)
+                IconButton(
+                  tooltip: 'Search Campaigns',
+                  onPressed: widget.onOpenSearch,
+                  icon: const Icon(Icons.search_rounded),
+                ),
               TextButton.icon(
                 onPressed: widget.onCreateCampaign,
                 icon: const Icon(Icons.add_rounded, size: 18),
