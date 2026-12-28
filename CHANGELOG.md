@@ -2,6 +2,26 @@
 
 ---
 
+## [34a5ba7] - 2026-12-28 21:37:51 IST
+
+- **Progression**: `c000776` --> `c0dc861` --> `34a5ba7`
+- **Old Commit Hash**: `c000776`
+- **New Commit Hash**: `34a5ba7`
+- **Timestamp (IST)**: `2026-12-28 21:37:51 IST`
+- **Commit Message**: `feat(navigation): unify home, auth, dashboard, campaigns, volunteers, notifications and reports`
+
+### Progression Summary
+Added reusable `NotificationBellButton` with live unread badge (`99+` cap) and unified all 7 core views (`Home`, `Campaigns`, `Dashboard`, `Volunteers`, `Notifications`, `Reports`, `Profile` with `Log Out` back to `AuthScreen`) inside `AppShell`.
+Configured a 5-tab mobile `NavigationBar` with 1-tap `Notifications` and `Reports` actions in every primary AppBar, and a scrollable tablet/laptop `NavigationRail` displaying all 7 destinations with a live unread badge on `Notifications`.
+Upgraded `VolunteerDashboardScreen` with `ResponsiveContainer`, a 2-column laptop grid, and task-assignment shortcut; added an end-to-end connected-navigation test in `responsive_test.dart`, passing `flutter analyze` (0 issues) and 29/29 tests.
+
+### Keylogger Report
+The newest log file in `Common-Template/setup/keylogger/Windows/logs/` is `2026-12-28__21-03-58.log` (`575` bytes, last updated `2026-12-28 21:37:37 IST`).
+Raw keylogger contents were intentionally not inspected or included to avoid exposing sensitive input; file metadata only was verified.
+All 8 staged files in `34a5ba7` are clean Dart source and test changes under `Source-Code/`.
+
+---
+
 ## [c000776] - 2026-12-28 21:30:07 IST
 
 - **Progression**: `d51f67a` --> `854acb8` --> `c000776`
