@@ -2,6 +2,26 @@
 
 ---
 
+## [c000776] - 2026-12-28 21:30:07 IST
+
+- **Progression**: `d51f67a` --> `854acb8` --> `c000776`
+- **Old Commit Hash**: `d51f67a`
+- **New Commit Hash**: `c000776`
+- **Timestamp (IST)**: `2026-12-28 21:30:07 IST`
+- **Commit Message**: `feat(responsive): add adaptive layouts for smartphones, tablets and laptops`
+
+### Progression Summary
+Added `responsive.dart` (`DeviceSize`, `ResponsiveBreakpoints`, `ResponsiveContext`, `ResponsiveContainer`, `ResponsiveGrid`) and updated `AppShell` to switch between bottom `NavigationBar` (smartphones), compact `NavigationRail` (tablets), and extended `NavigationRail` sidebar (laptops) with a 1/2/3-column Profile grid.
+Upgraded `AuthScreen` (split-screen brand pane on tablets/laptops), `HomeScreen`, `CampaignListScreen` (1/2/3-column grid), `DashboardScreen` (4-across KPIs and side-by-side analytics on wide screens), and `CampaignReportScreen`, plus overflow hardening across 5 card/banner widgets.
+Added `responsive_test.dart` covering `390x844`, `768x1024`, `1440x900`, and `1280x800` viewports and aligned the `widget_test.dart` Auth assertion for tablet width, passing `flutter analyze` (0 issues) and 28/28 tests.
+
+### Keylogger Report
+The newest log file in `Common-Template/setup/keylogger/Windows/logs/` is `2026-12-28__21-03-58.log` (`400` bytes, last updated `2026-12-28 21:29:46 IST`).
+Raw keylogger contents were intentionally not inspected or included to avoid exposing sensitive input; file metadata only was verified.
+All 14 staged files in `c000776` are clean Dart source and test changes under `Source-Code/`.
+
+---
+
 ## [d51f67a] - 2026-12-28 21:16:27 IST
 
 - **Progression**: `1cac688` --> `2bd148c` --> `d51f67a`
