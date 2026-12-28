@@ -12,6 +12,7 @@ import '../campaigns/campaign_list_screen.dart';
 import '../campaigns/campaign_registration_screen.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../home/home_screen.dart';
+import '../tasks/task_assignment_screen.dart';
 import '../volunteers/volunteer_dashboard_screen.dart';
 import '../volunteers/volunteer_registration_screen.dart';
 
@@ -77,6 +78,17 @@ class _AppShellState extends State<AppShell> {
       );
   }
 
+  void _openTaskAssignment() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => TaskAssignmentScreen(
+          campaignService: widget.campaignService,
+          volunteerService: widget.volunteerService,
+        ),
+      ),
+    );
+  }
+
   void _openVolunteerDashboard() {
     Navigator.of(context).push<void>(
       MaterialPageRoute(
@@ -127,6 +139,7 @@ class _AppShellState extends State<AppShell> {
           DashboardScreen(
             campaignService: widget.campaignService,
             onOpenVolunteers: _openVolunteerDashboard,
+            onOpenTaskAssignment: _openTaskAssignment,
           ),
           _ProfileTab(
             authService: widget.authService,
@@ -135,6 +148,7 @@ class _AppShellState extends State<AppShell> {
             themeService: widget.themeService,
             onRegisterVolunteer: _openVolunteerRegistration,
             onOpenVolunteerDashboard: _openVolunteerDashboard,
+            onOpenTaskAssignment: _openTaskAssignment,
           ),
         ],
       ),
@@ -183,6 +197,7 @@ class _ProfileTab extends StatelessWidget {
     required this.themeService,
     required this.onRegisterVolunteer,
     required this.onOpenVolunteerDashboard,
+    required this.onOpenTaskAssignment,
   });
 
   final AuthService authService;
@@ -191,6 +206,7 @@ class _ProfileTab extends StatelessWidget {
   final ThemeService themeService;
   final VoidCallback onRegisterVolunteer;
   final VoidCallback onOpenVolunteerDashboard;
+  final VoidCallback onOpenTaskAssignment;
 
   @override
   Widget build(BuildContext context) {
@@ -302,6 +318,33 @@ class _ProfileTab extends StatelessWidget {
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: onOpenVolunteerDashboard,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.mintTint,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.assignment_ind_outlined,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  title: const Text(
+                    'Task Assignment',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Assign & reassign cleanup tasks to volunteers',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: onOpenTaskAssignment,
                 ),
               ),
               const SizedBox(height: 12),

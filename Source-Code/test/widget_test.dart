@@ -248,4 +248,40 @@ void main() {
     expect(find.text('+91 98401 11223'), findsOneWidget);
     expect(find.textContaining('Pack 50 pairs'), findsOneWidget);
   });
+
+  testWidgets('Task assignment page lets admins assign cleanup activities',
+      (WidgetTester tester) async {
+    final s = await _buildServices(preSignIn: true);
+    await tester.pumpWidget(
+      CleanaApp(
+        authService: s.auth,
+        campaignService: s.campaigns,
+        volunteerService: s.volunteers,
+        themeService: s.theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Task Assignment'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Coordinator Console'), findsOneWidget);
+    expect(find.text('Assign New Activity'), findsOneWidget);
+    expect(find.text('Select Campaign'), findsOneWidget);
+    expect(find.text('Assign to Volunteer'), findsOneWidget);
+
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'Bring extra compost bags',
+    );
+    final assignBtn = find.widgetWithText(FilledButton, 'Assign Task');
+    await tester.ensureVisible(assignBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(assignBtn);
+    await tester.pumpAndSettle();
+
+    expect(s.campaigns.allTasks.first.title, 'Bring extra compost bags');
+  });
 }

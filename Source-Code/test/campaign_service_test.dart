@@ -95,6 +95,14 @@ void main() {
       );
       expect(service.dashboardTasks.any((t) => t.id == added.id), isTrue);
       expect(service.pendingTasksCount, greaterThan(0));
+
+      await service.reassignTask(
+        taskId: added.id,
+        newAssigneeName: 'Priya Subramanian',
+      );
+      final reassigned =
+          service.allTasks.firstWhere((task) => task.id == added.id);
+      expect(reassigned.assigneeName, 'Priya Subramanian');
     });
   });
 

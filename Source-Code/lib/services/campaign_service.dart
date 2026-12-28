@@ -267,6 +267,20 @@ class CampaignService extends ChangeNotifier {
     return task;
   }
 
+  Future<void> reassignTask({
+    required String taskId,
+    required String newAssigneeName,
+  }) async {
+    final index = _tasks.indexWhere((t) => t.id == taskId);
+    if (index == -1) return;
+    final current = _tasks[index];
+    final trimmed = newAssigneeName.trim();
+    if (trimmed.isEmpty) return;
+    _tasks[index] = current.copyWith(assigneeName: trimmed);
+    await _persistTasks();
+    notifyListeners();
+  }
+
   Future<void> _persistCampaigns() {
     final encoded = jsonEncode(_campaigns.map((c) => c.toJson()).toList());
     return _storage.setString(AppConstants.campaignsStorageKey, encoded);

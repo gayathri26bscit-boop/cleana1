@@ -17,10 +17,12 @@ class DashboardScreen extends StatefulWidget {
     super.key,
     required this.campaignService,
     this.onOpenVolunteers,
+    this.onOpenTaskAssignment,
   });
 
   final CampaignService campaignService;
   final VoidCallback? onOpenVolunteers;
+  final VoidCallback? onOpenTaskAssignment;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -105,10 +107,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   icon: const Icon(Icons.groups_outlined),
                 ),
               TextButton.icon(
-                onPressed: _openAddTaskSheet,
+                onPressed: widget.onOpenTaskAssignment ?? _openAddTaskSheet,
                 icon: const Icon(Icons.add_task_rounded, size: 18),
                 label: const Text(
-                  'Task',
+                  'Assign',
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
