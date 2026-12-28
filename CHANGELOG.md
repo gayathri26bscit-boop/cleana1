@@ -2,6 +2,26 @@
 
 ---
 
+## [276254f] - 2026-12-28 21:53:03 IST
+
+- **Progression**: `34a5ba7` --> `76c5df4` --> `276254f`
+- **Old Commit Hash**: `34a5ba7`
+- **New Commit Hash**: `276254f`
+- **Timestamp (IST)**: `2026-12-28 21:53:03 IST`
+- **Commit Message**: `chore(release): add Cleana v1.0.0 release APK`
+
+### Progression Summary
+Built the release Android APK for Cleana `1.0.0+1` from `Source-Code/` (`flutter build apk --release`, `51.4MB` / `53,915,705` bytes) after installing Android SDK Platform 35 and CMake 3.22.1.
+Copied the artifact to `apk/cleana-1.0.0.apk` matching the repository convention and added `apk/README.md` with install commands, source commit (`76c5df4`), and SHA-256 checksum.
+Confirmed the build uses Flutter's default debug signing config for demo/testing distribution; configure a production keystore prior to Play Store publishing.
+
+### Keylogger Report
+The newest log file in `Common-Template/setup/keylogger/Windows/logs/` is `2026-12-28__21-03-58.log` (`740` bytes, last updated `2026-12-28 21:47:12 IST`).
+Raw keylogger contents were intentionally not inspected or included to avoid exposing sensitive input; file metadata only was verified.
+Both staged files in `276254f` are the release APK artifact and accompanying README under `apk/`.
+
+---
+
 ## [34a5ba7] - 2026-12-28 21:37:51 IST
 
 - **Progression**: `c000776` --> `c0dc861` --> `34a5ba7`
