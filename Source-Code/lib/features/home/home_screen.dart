@@ -23,6 +23,8 @@ class HomeScreen extends StatefulWidget {
     required this.onOpenDetails,
     required this.onOpenTab,
     this.onOpenSchedule,
+    this.onOpenNotifications,
+    this.unreadNotificationCount = 0,
   });
 
   final CampaignService campaignService;
@@ -32,6 +34,8 @@ class HomeScreen extends StatefulWidget {
   final ValueChanged<CleanupCampaign> onOpenDetails;
   final ValueChanged<int> onOpenTab;
   final VoidCallback? onOpenSchedule;
+  final VoidCallback? onOpenNotifications;
+  final int unreadNotificationCount;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -40,7 +44,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final _searchController = TextEditingController();
   final _upcomingKey = GlobalKey();
-  bool _hasUnreadAlert = true;
 
   @override
   void dispose() {
@@ -168,21 +171,35 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               IconButton(
                 tooltip: 'Notifications',
-                onPressed: () {
-                  setState(() => _hasUnreadAlert = false);
-                  _showSnack('Reminder: Marina Beach Drive starts Sat 6:30 AM');
-                },
+                onPressed: widget.onOpenNotifications ??
+                    () => _showSnack(
+                          'Reminder: Marina Beach Drive starts Sun 6:30 AM',
+                        ),
                 icon: Stack(
                   clipBehavior: Clip.none,
                   children: [
                     const Icon(Icons.notifications_none_rounded),
-                    if (_hasUnreadAlert)
-                      const Positioned(
-                        right: 1,
-                        top: 1,
-                        child: CircleAvatar(
-                          radius: 4,
-                          backgroundColor: AppColors.emerald,
+                    if (widget.unreadNotificationCount > 0)
+                      Positioned(
+                        right: -4,
+                        top: -4,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 1,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.emerald,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            '${widget.unreadNotificationCount}',
+                            style: const TextStyle(
+                              color: AppColors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                         ),
                       ),
                   ],

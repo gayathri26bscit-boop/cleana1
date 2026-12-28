@@ -6,6 +6,7 @@ import 'features/auth/auth_screen.dart';
 import 'features/navigation/app_shell.dart';
 import 'services/auth_service.dart';
 import 'services/campaign_service.dart';
+import 'services/notification_service.dart';
 import 'services/theme_service.dart';
 import 'services/volunteer_service.dart';
 
@@ -16,12 +17,14 @@ class CleanaApp extends StatelessWidget {
     required this.authService,
     required this.campaignService,
     required this.volunteerService,
+    required this.notificationService,
     required this.themeService,
   });
 
   final AuthService authService;
   final CampaignService campaignService;
   final VolunteerService volunteerService;
+  final NotificationService notificationService;
   final ThemeService themeService;
 
   @override
@@ -40,6 +43,7 @@ class CleanaApp extends StatelessWidget {
                   authService: authService,
                   campaignService: campaignService,
                   volunteerService: volunteerService,
+                  notificationService: notificationService,
                   themeService: themeService,
                 )
               : AuthScreen(authService: authService),

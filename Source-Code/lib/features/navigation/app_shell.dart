@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../models/app_notification.dart';
 import '../../models/cleanup_campaign.dart';
 import '../../models/volunteer_profile.dart';
 import '../../services/auth_service.dart';
 import '../../services/campaign_service.dart';
+import '../../services/notification_service.dart';
 import '../../services/theme_service.dart';
 import '../../services/volunteer_service.dart';
 import '../campaigns/campaign_details_screen.dart';
@@ -13,6 +15,7 @@ import '../campaigns/campaign_registration_screen.dart';
 import '../campaigns/campaign_search_screen.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../home/home_screen.dart';
+import '../notifications/notifications_screen.dart';
 import '../schedule/cleanup_schedule_screen.dart';
 import '../tasks/task_assignment_screen.dart';
 import '../volunteers/volunteer_dashboard_screen.dart';
@@ -25,12 +28,14 @@ class AppShell extends StatefulWidget {
     required this.authService,
     required this.campaignService,
     required this.volunteerService,
+    required this.notificationService,
     required this.themeService,
   });
 
   final AuthService authService;
   final CampaignService campaignService;
   final VolunteerService volunteerService;
+  final NotificationService notificationService;
   final ThemeService themeService;
 
   @override
@@ -50,12 +55,18 @@ class _AppShellState extends State<AppShell> {
       ),
     );
     if (created == null || !mounted) return;
+    await widget.notificationService.addAnnouncement(
+      title: 'New Campaign: ${created.title}',
+      message:
+          'Scheduled for ${created.dateLabel} at ${created.location}. Tap to view details and participate!',
+      type: NotificationType.announcement,
+      campaignId: created.id,
+    );
+    if (!mounted) return;
     setState(() => _selectedIndex = 0);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text('Registered "${created.title}"')),
-      );
+      ..showSnackBar(SnackBar(content: Text('Registered "${created.title}"')));
   }
 
   Future<void> _openVolunteerRegistration() async {
@@ -74,10 +85,26 @@ class _AppShellState extends State<AppShell> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text('Welcome aboard, ${profile.name}!'),
-        ),
+        SnackBar(content: Text('Welcome aboard, ${profile.name}!')),
       );
+  }
+
+  void _openNotifications() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => NotificationsScreen(
+          notificationService: widget.notificationService,
+          onOpenCampaign: (campaignId) {
+            for (final c in widget.campaignService.allCampaigns) {
+              if (c.id == campaignId) {
+                _openCampaignDetails(c);
+                return;
+              }
+            }
+          },
+        ),
+      ),
+    );
   }
 
   void _openCampaignSearch() {
@@ -142,78 +169,89 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    final user = widget.authService.currentUser;
+    return ListenableBuilder(
+      listenable: widget.notificationService,
+      builder: (context, _) {
+        final user = widget.authService.currentUser;
+        final unreadCount = widget.notificationService.unreadCount;
 
-    return Scaffold(
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: [
-          HomeScreen(
-            campaignService: widget.campaignService,
-            user: user,
-            onCreateCampaign: _openRegistrationPage,
-            onRegisterVolunteer: _openVolunteerRegistration,
-            onOpenDetails: _openCampaignDetails,
-            onOpenSchedule: _openSchedule,
-            onOpenTab: (index) => setState(() => _selectedIndex = index),
+        return Scaffold(
+          body: IndexedStack(
+            index: _selectedIndex,
+            children: [
+              HomeScreen(
+                campaignService: widget.campaignService,
+                user: user,
+                onCreateCampaign: _openRegistrationPage,
+                onRegisterVolunteer: _openVolunteerRegistration,
+                onOpenDetails: _openCampaignDetails,
+                onOpenSchedule: _openSchedule,
+                onOpenNotifications: _openNotifications,
+                unreadNotificationCount: unreadCount,
+                onOpenTab: (index) => setState(() => _selectedIndex = index),
+              ),
+              CampaignListScreen(
+                campaignService: widget.campaignService,
+                onCreateCampaign: _openRegistrationPage,
+                onOpenDetails: _openCampaignDetails,
+                onOpenSearch: _openCampaignSearch,
+              ),
+              DashboardScreen(
+                campaignService: widget.campaignService,
+                onOpenVolunteers: _openVolunteerDashboard,
+                onOpenTaskAssignment: _openTaskAssignment,
+              ),
+              _ProfileTab(
+                authService: widget.authService,
+                campaignService: widget.campaignService,
+                volunteerService: widget.volunteerService,
+                notificationService: widget.notificationService,
+                themeService: widget.themeService,
+                onRegisterVolunteer: _openVolunteerRegistration,
+                onOpenVolunteerDashboard: _openVolunteerDashboard,
+                onOpenTaskAssignment: _openTaskAssignment,
+                onOpenSchedule: _openSchedule,
+                onOpenSearch: _openCampaignSearch,
+                onOpenNotifications: _openNotifications,
+              ),
+            ],
           ),
-          CampaignListScreen(
-            campaignService: widget.campaignService,
-            onCreateCampaign: _openRegistrationPage,
-            onOpenDetails: _openCampaignDetails,
-            onOpenSearch: _openCampaignSearch,
+          floatingActionButton: FloatingActionButton(
+            tooltip: 'Host cleanup drive',
+            backgroundColor: AppColors.primary,
+            foregroundColor: AppColors.white,
+            onPressed: _openRegistrationPage,
+            child: const Icon(Icons.add_rounded),
           ),
-          DashboardScreen(
-            campaignService: widget.campaignService,
-            onOpenVolunteers: _openVolunteerDashboard,
-            onOpenTaskAssignment: _openTaskAssignment,
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: _selectedIndex,
+            onDestinationSelected: (index) =>
+                setState(() => _selectedIndex = index),
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home_rounded),
+                label: 'Home',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.campaign_outlined),
+                selectedIcon: Icon(Icons.campaign_rounded),
+                label: 'Campaigns',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.dashboard_outlined),
+                selectedIcon: Icon(Icons.dashboard_rounded),
+                label: 'Dashboard',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.person_outline_rounded),
+                selectedIcon: Icon(Icons.person_rounded),
+                label: 'Profile',
+              ),
+            ],
           ),
-          _ProfileTab(
-            authService: widget.authService,
-            campaignService: widget.campaignService,
-            volunteerService: widget.volunteerService,
-            themeService: widget.themeService,
-            onRegisterVolunteer: _openVolunteerRegistration,
-            onOpenVolunteerDashboard: _openVolunteerDashboard,
-            onOpenTaskAssignment: _openTaskAssignment,
-            onOpenSchedule: _openSchedule,
-            onOpenSearch: _openCampaignSearch,
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'Host cleanup drive',
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.white,
-        onPressed: _openRegistrationPage,
-        child: const Icon(Icons.add_rounded),
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.campaign_outlined),
-            selectedIcon: Icon(Icons.campaign_rounded),
-            label: 'Campaigns',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard_rounded),
-            label: 'Dashboard',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline_rounded),
-            selectedIcon: Icon(Icons.person_rounded),
-            label: 'Profile',
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -223,23 +261,27 @@ class _ProfileTab extends StatelessWidget {
     required this.authService,
     required this.campaignService,
     required this.volunteerService,
+    required this.notificationService,
     required this.themeService,
     required this.onRegisterVolunteer,
     required this.onOpenVolunteerDashboard,
     required this.onOpenTaskAssignment,
     required this.onOpenSchedule,
     required this.onOpenSearch,
+    required this.onOpenNotifications,
   });
 
   final AuthService authService;
   final CampaignService campaignService;
   final VolunteerService volunteerService;
+  final NotificationService notificationService;
   final ThemeService themeService;
   final VoidCallback onRegisterVolunteer;
   final VoidCallback onOpenVolunteerDashboard;
   final VoidCallback onOpenTaskAssignment;
   final VoidCallback onOpenSchedule;
   final VoidCallback onOpenSearch;
+  final VoidCallback onOpenNotifications;
 
   @override
   Widget build(BuildContext context) {
@@ -436,9 +478,40 @@ class _ProfileTab extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Card(
+                child: ListTile(
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.mintTint,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.notifications_none_rounded,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  title: const Text(
+                    'Notifications',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    notificationService.unreadCount == 0
+                        ? 'All caught up on announcements'
+                        : '${notificationService.unreadCount} unread announcement(s)',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: onOpenNotifications,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
                 child: SwitchListTile(
                   title: const Text('Dark Mode'),
-                  subtitle: const Text('Toggle between light green & dark theme'),
+                  subtitle: const Text(
+                    'Toggle between light green & dark theme',
+                  ),
                   value: themeService.isDarkMode,
                   activeThumbColor: AppColors.primary,
                   onChanged: (_) => themeService.toggleLightDark(),

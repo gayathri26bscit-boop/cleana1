@@ -2,6 +2,7 @@ import 'package:cleana/app.dart';
 import 'package:cleana/features/dashboard/dashboard_screen.dart';
 import 'package:cleana/services/auth_service.dart';
 import 'package:cleana/services/campaign_service.dart';
+import 'package:cleana/services/notification_service.dart';
 import 'package:cleana/services/storage_service.dart';
 import 'package:cleana/services/theme_service.dart';
 import 'package:cleana/services/volunteer_service.dart';
@@ -13,17 +14,20 @@ Future<
       AuthService auth,
       CampaignService campaigns,
       VolunteerService volunteers,
+      NotificationService notifications,
       ThemeService theme,
     })> _buildServices({bool preSignIn = false}) async {
   final storage = InMemoryStorageService();
   final auth = AuthService(storage);
   final campaigns = CampaignService(storage);
   final volunteers = VolunteerService(storage);
+  final notifications = NotificationService(storage);
   final theme = ThemeService(storage);
   await Future.wait([
     auth.load(),
     campaigns.load(),
     volunteers.load(),
+    notifications.load(),
     theme.load(),
   ]);
   if (preSignIn) {
@@ -37,6 +41,7 @@ Future<
     auth: auth,
     campaigns: campaigns,
     volunteers: volunteers,
+    notifications: notifications,
     theme: theme,
   );
 }
@@ -50,6 +55,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        notificationService: s.notifications,
         themeService: s.theme,
       ),
     );
@@ -73,6 +79,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        notificationService: s.notifications,
         themeService: s.theme,
       ),
     );
@@ -92,6 +99,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        notificationService: s.notifications,
         themeService: s.theme,
       ),
     );
@@ -126,6 +134,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        notificationService: s.notifications,
         themeService: s.theme,
       ),
     );
@@ -150,6 +159,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        notificationService: s.notifications,
         themeService: s.theme,
       ),
     );
@@ -176,6 +186,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        notificationService: s.notifications,
         themeService: s.theme,
       ),
     );
@@ -205,6 +216,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        notificationService: s.notifications,
         themeService: s.theme,
       ),
     );
@@ -232,6 +244,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        notificationService: s.notifications,
         themeService: s.theme,
       ),
     );
@@ -257,6 +270,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        notificationService: s.notifications,
         themeService: s.theme,
       ),
     );
@@ -293,6 +307,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        notificationService: s.notifications,
         themeService: s.theme,
       ),
     );
@@ -324,6 +339,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        notificationService: s.notifications,
         themeService: s.theme,
       ),
     );
@@ -347,5 +363,36 @@ void main() {
 
     expect(find.text('1 campaign found'), findsOneWidget);
     expect(find.text('Guindy Park Plastic Sweep'), findsOneWidget);
+  });
+
+  testWidgets('Notifications UI displays announcements and marks all read',
+      (WidgetTester tester) async {
+    final s = await _buildServices(preSignIn: true);
+    await tester.pumpWidget(
+      CleanaApp(
+        authService: s.auth,
+        campaignService: s.campaigns,
+        volunteerService: s.volunteers,
+        notificationService: s.notifications,
+        themeService: s.theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Notifications'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Notifications'), findsOneWidget);
+    expect(
+      find.text('New Campaign: Marina Beach Sunrise Drive'),
+      findsOneWidget,
+    );
+    expect(find.text('Mark all read'), findsOneWidget);
+
+    await tester.tap(find.text('Mark all read'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('All caught up'), findsOneWidget);
+    expect(s.notifications.unreadCount, 0);
   });
 }
