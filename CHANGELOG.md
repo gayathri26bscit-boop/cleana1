@@ -2,6 +2,26 @@
 
 ---
 
+## [9032095] - 2026-12-28 20:21:56 IST
+
+- **Progression**: `280e74e` --> `58c0bbc` --> `9032095`
+- **Old Commit Hash**: `280e74e`
+- **New Commit Hash**: `9032095`
+- **Timestamp (IST)**: `2026-12-28 20:21:56 IST`
+- **Commit Message**: `feat(notifications): add notification center with live announcements and unread badge`
+
+### Progression Summary
+Added `AppNotification` and `NotificationService` with `shared_preferences` persistence, seeded announcements/updates/reminders, unread counts, `markAsRead`, `markAllAsRead`, `dismiss`, and `addAnnouncement`.
+Created `NotificationsScreen` under `Source-Code/lib/features/notifications/` with filter chips (`All`, `Unread`, `Announcements`, `Updates`), swipe-to-dismiss cards, `Mark all read`, and `View campaign` deep links into `CampaignDetailsScreen`.
+Connected the live unread badge count to the `HomeScreen` bell icon, auto-posted announcements when new campaigns are registered in `AppShell`, and added unit/widget tests passing `flutter analyze` (0 issues) and `flutter test` (24/24 passed).
+
+### Keylogger Report
+The newest log file in `Common-Template/setup/keylogger/Windows/logs/` is `2026-12-28__20-02-39.log` (`0` bytes, created `2026-12-28 20:02:39 IST`).
+No captured keystrokes were present in that log file to compare against this commit.
+All 10 staged files in `9032095` are clean Dart source and test changes under `Source-Code/`.
+
+---
+
 ## [280e74e] - 2026-12-28 20:18:23 IST
 
 - **Progression**: `6abe9a7` --> `bbd4864` --> `280e74e`
