@@ -50,6 +50,11 @@ class VolunteerService extends ChangeNotifier {
         _volunteers.clear();
       }
     }
+
+    if (_volunteers.isEmpty) {
+      _volunteers.addAll(_seedVolunteers());
+      await _persist();
+    }
     notifyListeners();
   }
 
@@ -87,5 +92,56 @@ class VolunteerService extends ChangeNotifier {
   Future<void> _persist() {
     final encoded = jsonEncode(_volunteers.map((v) => v.toJson()).toList());
     return _storage.setString(AppConstants.volunteersStorageKey, encoded);
+  }
+
+  static List<VolunteerProfile> _seedVolunteers() {
+    final now = DateTime(2026, 12, 20);
+    return [
+      VolunteerProfile(
+        id: 'vol_ananya',
+        name: 'Ananya Raman',
+        email: 'ananya.r@cleana.org',
+        phoneNumber: '+91 98401 11223',
+        address: '14 Gandhi Nagar, Adyar, Chennai',
+        preferredCampaignId: 'marina_sunrise',
+        registeredAt: now,
+      ),
+      VolunteerProfile(
+        id: 'vol_karthik',
+        name: 'Karthik Menon',
+        email: 'karthik.m@cleana.org',
+        phoneNumber: '+91 98402 33445',
+        address: '28 2nd Cross St, Mylapore, Chennai',
+        preferredCampaignId: 'marina_sunrise',
+        registeredAt: now,
+      ),
+      VolunteerProfile(
+        id: 'vol_priya',
+        name: 'Priya Subramanian',
+        email: 'priya.s@cleana.org',
+        phoneNumber: '+91 98403 55667',
+        address: '9 3rd Avenue, Besant Nagar, Chennai',
+        preferredCampaignId: 'marina_sunrise',
+        registeredAt: now,
+      ),
+      VolunteerProfile(
+        id: 'vol_rohan',
+        name: 'Rohan Verma',
+        email: 'rohan.v@cleana.org',
+        phoneNumber: '+91 98404 77889',
+        address: '45 Race Course Rd, Guindy, Chennai',
+        preferredCampaignId: 'guindy_park',
+        registeredAt: now,
+      ),
+      VolunteerProfile(
+        id: 'vol_suresh',
+        name: 'Suresh Babu',
+        email: 'suresh.b@cleana.org',
+        phoneNumber: '+91 98405 99001',
+        address: '7 River View Rd, Adyar, Chennai',
+        preferredCampaignId: 'adyar_riverbank',
+        registeredAt: now,
+      ),
+    ];
   }
 }

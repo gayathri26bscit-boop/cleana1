@@ -11,7 +11,8 @@ void main() {
       final service = VolunteerService(storage);
       await service.load();
 
-      expect(service.totalRegistered, 0);
+      final initialCount = service.totalRegistered;
+      expect(initialCount, greaterThan(0));
 
       final result = await service.register(
         name: 'Gayathri Raman',
@@ -21,7 +22,7 @@ void main() {
         preferredCampaignId: 'marina_sunrise',
       );
       expect(result.success, isTrue);
-      expect(service.totalRegistered, 1);
+      expect(service.totalRegistered, initialCount + 1);
       expect(result.profile?.initials, 'GR');
 
       final duplicate = await service.register(
@@ -35,7 +36,7 @@ void main() {
       // Reload from shared storage to verify persistence.
       final reloaded = VolunteerService(storage);
       await reloaded.load();
-      expect(reloaded.totalRegistered, 1);
+      expect(reloaded.totalRegistered, initialCount + 1);
       final roundTrip =
           VolunteerProfile.fromJson(reloaded.allVolunteers.first.toJson());
       expect(roundTrip.phoneNumber, '+91 98765 43210');

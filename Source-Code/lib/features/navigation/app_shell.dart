@@ -12,6 +12,7 @@ import '../campaigns/campaign_list_screen.dart';
 import '../campaigns/campaign_registration_screen.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../home/home_screen.dart';
+import '../volunteers/volunteer_dashboard_screen.dart';
 import '../volunteers/volunteer_registration_screen.dart';
 
 /// Root bottom-navigation shell shown after authentication.
@@ -76,6 +77,17 @@ class _AppShellState extends State<AppShell> {
       );
   }
 
+  void _openVolunteerDashboard() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => VolunteerDashboardScreen(
+          volunteerService: widget.volunteerService,
+          campaignService: widget.campaignService,
+        ),
+      ),
+    );
+  }
+
   void _openCampaignDetails(CleanupCampaign campaign) {
     final user = widget.authService.currentUser;
     Navigator.of(context).push<void>(
@@ -112,13 +124,17 @@ class _AppShellState extends State<AppShell> {
             onCreateCampaign: _openRegistrationPage,
             onOpenDetails: _openCampaignDetails,
           ),
-          DashboardScreen(campaignService: widget.campaignService),
+          DashboardScreen(
+            campaignService: widget.campaignService,
+            onOpenVolunteers: _openVolunteerDashboard,
+          ),
           _ProfileTab(
             authService: widget.authService,
             campaignService: widget.campaignService,
             volunteerService: widget.volunteerService,
             themeService: widget.themeService,
             onRegisterVolunteer: _openVolunteerRegistration,
+            onOpenVolunteerDashboard: _openVolunteerDashboard,
           ),
         ],
       ),
@@ -166,6 +182,7 @@ class _ProfileTab extends StatelessWidget {
     required this.volunteerService,
     required this.themeService,
     required this.onRegisterVolunteer,
+    required this.onOpenVolunteerDashboard,
   });
 
   final AuthService authService;
@@ -173,6 +190,7 @@ class _ProfileTab extends StatelessWidget {
   final VolunteerService volunteerService;
   final ThemeService themeService;
   final VoidCallback onRegisterVolunteer;
+  final VoidCallback onOpenVolunteerDashboard;
 
   @override
   Widget build(BuildContext context) {
@@ -257,6 +275,33 @@ class _ProfileTab extends StatelessWidget {
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: onRegisterVolunteer,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.mintTint,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.groups_rounded,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  title: const Text(
+                    'Volunteer Dashboard',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    'View contacts & assigned tasks (${registered.length})',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: onOpenVolunteerDashboard,
                 ),
               ),
               const SizedBox(height: 12),

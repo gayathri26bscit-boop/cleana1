@@ -9,11 +9,13 @@ class AddTaskSheet extends StatefulWidget {
     super.key,
     required this.campaigns,
     required this.initialCampaignId,
+    this.initialAssignee = '',
     required this.onCreate,
   });
 
   final List<CleanupCampaign> campaigns;
   final String? initialCampaignId;
+  final String initialAssignee;
   final Future<void> Function({
     required String campaignId,
     required String title,
@@ -25,6 +27,7 @@ class AddTaskSheet extends StatefulWidget {
     BuildContext context, {
     required List<CleanupCampaign> campaigns,
     required String? initialCampaignId,
+    String initialAssignee = '',
     required Future<void> Function({
       required String campaignId,
       required String title,
@@ -39,6 +42,7 @@ class AddTaskSheet extends StatefulWidget {
       builder: (_) => AddTaskSheet(
         campaigns: campaigns,
         initialCampaignId: initialCampaignId,
+        initialAssignee: initialAssignee,
         onCreate: onCreate,
       ),
     );
@@ -60,6 +64,7 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
   @override
   void initState() {
     super.initState();
+    _assigneeController.text = widget.initialAssignee;
     _selectedCampaignId = widget.initialCampaignId ??
         (widget.campaigns.isNotEmpty ? widget.campaigns.first.id : '');
   }

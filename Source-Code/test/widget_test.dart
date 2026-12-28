@@ -222,4 +222,30 @@ void main() {
     expect(find.text('Volunteer Details'), findsOneWidget);
     expect(find.text('Coastal Green Squad'), findsWidgets);
   });
+
+  testWidgets(
+      'Volunteer dashboard shows names, contact details & assigned tasks',
+      (WidgetTester tester) async {
+    final s = await _buildServices(preSignIn: true);
+    await tester.pumpWidget(
+      CleanaApp(
+        authService: s.auth,
+        campaignService: s.campaigns,
+        volunteerService: s.volunteers,
+        themeService: s.theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Volunteer Dashboard'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Volunteer Dashboard'), findsOneWidget);
+    expect(find.text('Ananya Raman'), findsOneWidget);
+    expect(find.text('ananya.r@cleana.org'), findsOneWidget);
+    expect(find.text('+91 98401 11223'), findsOneWidget);
+    expect(find.textContaining('Pack 50 pairs'), findsOneWidget);
+  });
 }
