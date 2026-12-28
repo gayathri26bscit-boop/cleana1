@@ -4,6 +4,7 @@ import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/auth_screen.dart';
 import 'features/navigation/app_shell.dart';
+import 'services/attendance_service.dart';
 import 'services/auth_service.dart';
 import 'services/campaign_service.dart';
 import 'services/complaint_service.dart';
@@ -19,6 +20,7 @@ class CleanaApp extends StatelessWidget {
     required this.authService,
     required this.campaignService,
     required this.volunteerService,
+    required this.attendanceService,
     required this.notificationService,
     required this.complaintService,
     required this.wasteService,
@@ -28,6 +30,7 @@ class CleanaApp extends StatelessWidget {
   final AuthService authService;
   final CampaignService campaignService;
   final VolunteerService volunteerService;
+  final AttendanceService attendanceService;
   final NotificationService notificationService;
   final ComplaintService complaintService;
   final WasteService wasteService;
@@ -49,6 +52,7 @@ class CleanaApp extends StatelessWidget {
                   authService: authService,
                   campaignService: campaignService,
                   volunteerService: volunteerService,
+                  attendanceService: attendanceService,
                   notificationService: notificationService,
                   complaintService: complaintService,
                   wasteService: wasteService,

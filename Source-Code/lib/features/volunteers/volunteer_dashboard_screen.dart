@@ -18,10 +18,12 @@ class VolunteerDashboardScreen extends StatefulWidget {
     super.key,
     required this.volunteerService,
     required this.campaignService,
+    this.onOpenAttendance,
   });
 
   final VolunteerService volunteerService;
   final CampaignService campaignService;
+  final VoidCallback? onOpenAttendance;
 
   @override
   State<VolunteerDashboardScreen> createState() =>
@@ -174,6 +176,12 @@ class _VolunteerDashboardScreenState extends State<VolunteerDashboardScreen> {
               ),
             ),
             actions: [
+              if (widget.onOpenAttendance != null)
+                IconButton(
+                  tooltip: 'Volunteer Attendance',
+                  onPressed: widget.onOpenAttendance,
+                  icon: const Icon(Icons.fact_check_outlined),
+                ),
               TextButton.icon(
                 onPressed: _openRegistration,
                 icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),

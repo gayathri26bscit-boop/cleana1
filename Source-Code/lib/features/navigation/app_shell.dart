@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../models/app_notification.dart';
 import '../../models/cleanup_campaign.dart';
 import '../../models/volunteer_profile.dart';
+import '../../services/attendance_service.dart';
 import '../../services/auth_service.dart';
 import '../../services/campaign_service.dart';
 import '../../services/complaint_service.dart';
@@ -22,6 +23,7 @@ import '../home/home_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../schedule/cleanup_schedule_screen.dart';
 import '../tasks/task_assignment_screen.dart';
+import '../volunteers/volunteer_attendance_screen.dart';
 import '../volunteers/volunteer_dashboard_screen.dart';
 import '../volunteers/volunteer_registration_screen.dart';
 import '../waste/waste_tracking_screen.dart';
@@ -33,6 +35,7 @@ class AppShell extends StatefulWidget {
     required this.authService,
     required this.campaignService,
     required this.volunteerService,
+    required this.attendanceService,
     required this.notificationService,
     required this.complaintService,
     required this.wasteService,
@@ -42,6 +45,7 @@ class AppShell extends StatefulWidget {
   final AuthService authService;
   final CampaignService campaignService;
   final VolunteerService volunteerService;
+  final AttendanceService attendanceService;
   final NotificationService notificationService;
   final ComplaintService complaintService;
   final WasteService wasteService;
@@ -190,12 +194,25 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  void _openAttendance() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => VolunteerAttendanceScreen(
+          attendanceService: widget.attendanceService,
+          campaignService: widget.campaignService,
+          volunteerService: widget.volunteerService,
+        ),
+      ),
+    );
+  }
+
   void _openVolunteerDashboard() {
     Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => VolunteerDashboardScreen(
           volunteerService: widget.volunteerService,
           campaignService: widget.campaignService,
+          onOpenAttendance: _openAttendance,
         ),
       ),
     );
@@ -269,6 +286,7 @@ class _AppShellState extends State<AppShell> {
                 onOpenComplaints: _openComplaintRegistration,
                 onOpenWasteTracking: _openWasteTracking,
                 onOpenGallery: _openGallery,
+                onOpenAttendance: _openAttendance,
               ),
             ],
           ),
@@ -330,6 +348,7 @@ class _ProfileTab extends StatelessWidget {
     required this.wasteService,
     required this.onOpenWasteTracking,
     required this.onOpenGallery,
+    required this.onOpenAttendance,
   });
 
   final AuthService authService;
@@ -348,6 +367,7 @@ class _ProfileTab extends StatelessWidget {
   final VoidCallback onOpenComplaints;
   final VoidCallback onOpenWasteTracking;
   final VoidCallback onOpenGallery;
+  final VoidCallback onOpenAttendance;
 
   @override
   Widget build(BuildContext context) {
@@ -650,6 +670,33 @@ class _ProfileTab extends StatelessWidget {
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: onOpenGallery,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.mintTint,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.fact_check_outlined,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  title: const Text(
+                    'Volunteer Attendance',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Mark present & absent status per drive',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: onOpenAttendance,
                 ),
               ),
               const SizedBox(height: 12),

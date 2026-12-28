@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
+import 'services/attendance_service.dart';
 import 'services/auth_service.dart';
 import 'services/campaign_service.dart';
 import 'services/complaint_service.dart';
@@ -17,6 +18,7 @@ Future<void> main() async {
   final authService = AuthService(storage);
   final campaignService = CampaignService(storage);
   final volunteerService = VolunteerService(storage);
+  final attendanceService = AttendanceService(storage);
   final notificationService = NotificationService(storage);
   final complaintService = ComplaintService(storage);
   final wasteService = WasteService(storage);
@@ -26,6 +28,7 @@ Future<void> main() async {
     authService.load(),
     campaignService.load(),
     volunteerService.load(),
+    attendanceService.load(),
     notificationService.load(),
     complaintService.load(),
     wasteService.load(),
@@ -37,6 +40,7 @@ Future<void> main() async {
       authService: authService,
       campaignService: campaignService,
       volunteerService: volunteerService,
+      attendanceService: attendanceService,
       notificationService: notificationService,
       complaintService: complaintService,
       wasteService: wasteService,

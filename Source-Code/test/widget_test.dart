@@ -1,5 +1,6 @@
 import 'package:cleana/app.dart';
 import 'package:cleana/features/dashboard/dashboard_screen.dart';
+import 'package:cleana/services/attendance_service.dart';
 import 'package:cleana/services/auth_service.dart';
 import 'package:cleana/services/campaign_service.dart';
 import 'package:cleana/services/complaint_service.dart';
@@ -16,6 +17,7 @@ Future<
       AuthService auth,
       CampaignService campaigns,
       VolunteerService volunteers,
+      AttendanceService attendance,
       NotificationService notifications,
       ComplaintService complaints,
       WasteService waste,
@@ -25,6 +27,7 @@ Future<
   final auth = AuthService(storage);
   final campaigns = CampaignService(storage);
   final volunteers = VolunteerService(storage);
+  final attendance = AttendanceService(storage);
   final notifications = NotificationService(storage);
   final complaints = ComplaintService(storage);
   final waste = WasteService(storage);
@@ -33,6 +36,7 @@ Future<
     auth.load(),
     campaigns.load(),
     volunteers.load(),
+    attendance.load(),
     notifications.load(),
     complaints.load(),
     waste.load(),
@@ -49,6 +53,7 @@ Future<
     auth: auth,
     campaigns: campaigns,
     volunteers: volunteers,
+    attendance: attendance,
     notifications: notifications,
     complaints: complaints,
     waste: waste,
@@ -65,6 +70,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        attendanceService: s.attendance,
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
@@ -91,6 +97,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        attendanceService: s.attendance,
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
@@ -113,6 +120,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        attendanceService: s.attendance,
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
@@ -150,6 +158,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        attendanceService: s.attendance,
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
@@ -177,6 +186,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        attendanceService: s.attendance,
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
@@ -206,6 +216,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        attendanceService: s.attendance,
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
@@ -238,6 +249,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        attendanceService: s.attendance,
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
@@ -268,6 +280,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        attendanceService: s.attendance,
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
@@ -296,6 +309,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        attendanceService: s.attendance,
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
@@ -335,6 +349,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        attendanceService: s.attendance,
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
@@ -369,6 +384,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        attendanceService: s.attendance,
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
@@ -405,6 +421,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        attendanceService: s.attendance,
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
@@ -438,6 +455,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        attendanceService: s.attendance,
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
@@ -467,6 +485,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        attendanceService: s.attendance,
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
@@ -494,6 +513,7 @@ void main() {
         authService: s.auth,
         campaignService: s.campaigns,
         volunteerService: s.volunteers,
+        attendanceService: s.attendance,
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
@@ -514,5 +534,35 @@ void main() {
     expect(find.text('AFTER'), findsWidgets);
     expect(find.text('Marina Beach South Stretch'), findsOneWidget);
     expect(find.text('4 Completed Drives'), findsOneWidget);
+  });
+
+  testWidgets('Volunteer attendance page tracks Present and Absent status',
+      (WidgetTester tester) async {
+    final s = await _buildServices(preSignIn: true);
+    await tester.pumpWidget(
+      CleanaApp(
+        authService: s.auth,
+        campaignService: s.campaigns,
+        volunteerService: s.volunteers,
+        attendanceService: s.attendance,
+        notificationService: s.notifications,
+        complaintService: s.complaints,
+        wasteService: s.waste,
+        themeService: s.theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Volunteer Dashboard'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Volunteer Attendance'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Volunteer Attendance'), findsOneWidget);
+    expect(find.text('Present'), findsWidgets);
+    expect(find.text('Absent'), findsWidgets);
+    expect(find.text('All Present'), findsOneWidget);
   });
 }
