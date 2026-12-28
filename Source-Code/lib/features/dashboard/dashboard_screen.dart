@@ -19,12 +19,14 @@ class DashboardScreen extends StatefulWidget {
     this.onOpenVolunteers,
     this.onOpenTaskAssignment,
     this.onOpenWasteTracking,
+    this.onOpenChecklist,
   });
 
   final CampaignService campaignService;
   final VoidCallback? onOpenVolunteers;
   final VoidCallback? onOpenTaskAssignment;
   final VoidCallback? onOpenWasteTracking;
+  final VoidCallback? onOpenChecklist;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -102,6 +104,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
             actions: [
+              if (widget.onOpenChecklist != null)
+                IconButton(
+                  tooltip: 'Cleanup Checklist',
+                  onPressed: widget.onOpenChecklist,
+                  icon: const Icon(Icons.checklist_rounded),
+                ),
               if (widget.onOpenWasteTracking != null)
                 IconButton(
                   tooltip: 'Waste Tracking',

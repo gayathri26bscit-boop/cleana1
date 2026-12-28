@@ -565,4 +565,33 @@ void main() {
     expect(find.text('Absent'), findsWidgets);
     expect(find.text('All Present'), findsOneWidget);
   });
+
+  testWidgets('Cleanup checklist shows completed and pending task indicators',
+      (WidgetTester tester) async {
+    final s = await _buildServices(preSignIn: true);
+    await tester.pumpWidget(
+      CleanaApp(
+        authService: s.auth,
+        campaignService: s.campaigns,
+        volunteerService: s.volunteers,
+        attendanceService: s.attendance,
+        notificationService: s.notifications,
+        complaintService: s.complaints,
+        wasteService: s.waste,
+        themeService: s.theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Dashboard'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Cleanup Checklist'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cleanup Checklist'), findsOneWidget);
+    expect(find.text('Checklist Progress'), findsOneWidget);
+    expect(find.text('Completed: 4'), findsOneWidget);
+    expect(find.text('Pending: 4'), findsOneWidget);
+    expect(find.text('50% Done'), findsOneWidget);
+  });
 }

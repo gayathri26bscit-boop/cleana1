@@ -22,6 +22,7 @@ import '../gallery/before_after_gallery_screen.dart';
 import '../home/home_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../schedule/cleanup_schedule_screen.dart';
+import '../tasks/cleanup_checklist_screen.dart';
 import '../tasks/task_assignment_screen.dart';
 import '../volunteers/volunteer_attendance_screen.dart';
 import '../volunteers/volunteer_dashboard_screen.dart';
@@ -183,6 +184,16 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  void _openChecklist() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => CleanupChecklistScreen(
+          campaignService: widget.campaignService,
+        ),
+      ),
+    );
+  }
+
   void _openTaskAssignment() {
     Navigator.of(context).push<void>(
       MaterialPageRoute(
@@ -268,6 +279,7 @@ class _AppShellState extends State<AppShell> {
                 onOpenVolunteers: _openVolunteerDashboard,
                 onOpenTaskAssignment: _openTaskAssignment,
                 onOpenWasteTracking: _openWasteTracking,
+                onOpenChecklist: _openChecklist,
               ),
               _ProfileTab(
                 authService: widget.authService,
@@ -287,6 +299,7 @@ class _AppShellState extends State<AppShell> {
                 onOpenWasteTracking: _openWasteTracking,
                 onOpenGallery: _openGallery,
                 onOpenAttendance: _openAttendance,
+                onOpenChecklist: _openChecklist,
               ),
             ],
           ),
@@ -349,6 +362,7 @@ class _ProfileTab extends StatelessWidget {
     required this.onOpenWasteTracking,
     required this.onOpenGallery,
     required this.onOpenAttendance,
+    required this.onOpenChecklist,
   });
 
   final AuthService authService;
@@ -368,6 +382,7 @@ class _ProfileTab extends StatelessWidget {
   final VoidCallback onOpenWasteTracking;
   final VoidCallback onOpenGallery;
   final VoidCallback onOpenAttendance;
+  final VoidCallback onOpenChecklist;
 
   @override
   Widget build(BuildContext context) {
@@ -423,6 +438,33 @@ class _ProfileTab extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.mintTint,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.checklist_rounded,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  title: const Text(
+                    'Cleanup Checklist',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Completed & pending activity tracker',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: onOpenChecklist,
                 ),
               ),
               const SizedBox(height: 12),
