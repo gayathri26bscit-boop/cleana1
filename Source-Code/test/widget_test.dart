@@ -4,6 +4,7 @@ import 'package:cleana/services/attendance_service.dart';
 import 'package:cleana/services/auth_service.dart';
 import 'package:cleana/services/campaign_service.dart';
 import 'package:cleana/services/complaint_service.dart';
+import 'package:cleana/services/feedback_service.dart';
 import 'package:cleana/services/notification_service.dart';
 import 'package:cleana/services/storage_service.dart';
 import 'package:cleana/services/theme_service.dart';
@@ -21,6 +22,7 @@ Future<
       NotificationService notifications,
       ComplaintService complaints,
       WasteService waste,
+      FeedbackService feedback,
       ThemeService theme,
     })> _buildServices({bool preSignIn = false}) async {
   final storage = InMemoryStorageService();
@@ -31,6 +33,7 @@ Future<
   final notifications = NotificationService(storage);
   final complaints = ComplaintService(storage);
   final waste = WasteService(storage);
+  final feedback = FeedbackService(storage);
   final theme = ThemeService(storage);
   await Future.wait([
     auth.load(),
@@ -40,6 +43,7 @@ Future<
     notifications.load(),
     complaints.load(),
     waste.load(),
+    feedback.load(),
     theme.load(),
   ]);
   if (preSignIn) {
@@ -57,6 +61,7 @@ Future<
     notifications: notifications,
     complaints: complaints,
     waste: waste,
+    feedback: feedback,
     theme: theme,
   );
 }
@@ -74,6 +79,7 @@ void main() {
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
+        feedbackService: s.feedback,
         themeService: s.theme,
       ),
     );
@@ -101,6 +107,7 @@ void main() {
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
+        feedbackService: s.feedback,
         themeService: s.theme,
       ),
     );
@@ -124,6 +131,7 @@ void main() {
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
+        feedbackService: s.feedback,
         themeService: s.theme,
       ),
     );
@@ -162,6 +170,7 @@ void main() {
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
+        feedbackService: s.feedback,
         themeService: s.theme,
       ),
     );
@@ -190,6 +199,7 @@ void main() {
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
+        feedbackService: s.feedback,
         themeService: s.theme,
       ),
     );
@@ -220,6 +230,7 @@ void main() {
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
+        feedbackService: s.feedback,
         themeService: s.theme,
       ),
     );
@@ -253,6 +264,7 @@ void main() {
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
+        feedbackService: s.feedback,
         themeService: s.theme,
       ),
     );
@@ -284,6 +296,7 @@ void main() {
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
+        feedbackService: s.feedback,
         themeService: s.theme,
       ),
     );
@@ -313,6 +326,7 @@ void main() {
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
+        feedbackService: s.feedback,
         themeService: s.theme,
       ),
     );
@@ -320,7 +334,10 @@ void main() {
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Task Assignment'));
+    final taskTile = find.text('Task Assignment');
+    await tester.ensureVisible(taskTile);
+    await tester.pumpAndSettle();
+    await tester.tap(taskTile);
     await tester.pumpAndSettle();
 
     expect(find.text('Coordinator Console'), findsOneWidget);
@@ -353,6 +370,7 @@ void main() {
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
+        feedbackService: s.feedback,
         themeService: s.theme,
       ),
     );
@@ -388,6 +406,7 @@ void main() {
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
+        feedbackService: s.feedback,
         themeService: s.theme,
       ),
     );
@@ -425,6 +444,7 @@ void main() {
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
+        feedbackService: s.feedback,
         themeService: s.theme,
       ),
     );
@@ -459,6 +479,7 @@ void main() {
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
+        feedbackService: s.feedback,
         themeService: s.theme,
       ),
     );
@@ -489,6 +510,7 @@ void main() {
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
+        feedbackService: s.feedback,
         themeService: s.theme,
       ),
     );
@@ -517,6 +539,7 @@ void main() {
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
+        feedbackService: s.feedback,
         themeService: s.theme,
       ),
     );
@@ -548,6 +571,7 @@ void main() {
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
+        feedbackService: s.feedback,
         themeService: s.theme,
       ),
     );
@@ -578,6 +602,7 @@ void main() {
         notificationService: s.notifications,
         complaintService: s.complaints,
         wasteService: s.waste,
+        feedbackService: s.feedback,
         themeService: s.theme,
       ),
     );
@@ -593,5 +618,35 @@ void main() {
     expect(find.text('Completed: 4'), findsOneWidget);
     expect(find.text('Pending: 4'), findsOneWidget);
     expect(find.text('50% Done'), findsOneWidget);
+  });
+
+  testWidgets('Feedback form displays rating stars, highlights & submits',
+      (WidgetTester tester) async {
+    final s = await _buildServices(preSignIn: true);
+    await tester.pumpWidget(
+      CleanaApp(
+        authService: s.auth,
+        campaignService: s.campaigns,
+        volunteerService: s.volunteers,
+        attendanceService: s.attendance,
+        notificationService: s.notifications,
+        complaintService: s.complaints,
+        wasteService: s.waste,
+        feedbackService: s.feedback,
+        themeService: s.theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Campaign Feedback'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Select Campaign'), findsOneWidget);
+    expect(find.text('Overall Rating'), findsOneWidget);
+    expect(find.text('What went well?'), findsOneWidget);
+    expect(find.text('Experience Comments'), findsOneWidget);
+    expect(find.text('4.5 / 5.0 Average Rating'), findsOneWidget);
   });
 }

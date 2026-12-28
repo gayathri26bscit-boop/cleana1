@@ -5,6 +5,7 @@ import 'services/attendance_service.dart';
 import 'services/auth_service.dart';
 import 'services/campaign_service.dart';
 import 'services/complaint_service.dart';
+import 'services/feedback_service.dart';
 import 'services/notification_service.dart';
 import 'services/storage_service.dart';
 import 'services/theme_service.dart';
@@ -22,6 +23,7 @@ Future<void> main() async {
   final notificationService = NotificationService(storage);
   final complaintService = ComplaintService(storage);
   final wasteService = WasteService(storage);
+  final feedbackService = FeedbackService(storage);
   final themeService = ThemeService(storage);
 
   await Future.wait([
@@ -32,6 +34,7 @@ Future<void> main() async {
     notificationService.load(),
     complaintService.load(),
     wasteService.load(),
+    feedbackService.load(),
     themeService.load(),
   ]);
 
@@ -44,6 +47,7 @@ Future<void> main() async {
       notificationService: notificationService,
       complaintService: complaintService,
       wasteService: wasteService,
+      feedbackService: feedbackService,
       themeService: themeService,
     ),
   );

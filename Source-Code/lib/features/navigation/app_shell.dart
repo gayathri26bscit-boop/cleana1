@@ -8,6 +8,7 @@ import '../../services/attendance_service.dart';
 import '../../services/auth_service.dart';
 import '../../services/campaign_service.dart';
 import '../../services/complaint_service.dart';
+import '../../services/feedback_service.dart';
 import '../../services/notification_service.dart';
 import '../../services/theme_service.dart';
 import '../../services/volunteer_service.dart';
@@ -18,6 +19,7 @@ import '../campaigns/campaign_registration_screen.dart';
 import '../campaigns/campaign_search_screen.dart';
 import '../complaints/complaint_registration_screen.dart';
 import '../dashboard/dashboard_screen.dart';
+import '../feedback/volunteer_feedback_screen.dart';
 import '../gallery/before_after_gallery_screen.dart';
 import '../home/home_screen.dart';
 import '../notifications/notifications_screen.dart';
@@ -40,6 +42,7 @@ class AppShell extends StatefulWidget {
     required this.notificationService,
     required this.complaintService,
     required this.wasteService,
+    required this.feedbackService,
     required this.themeService,
   });
 
@@ -50,6 +53,7 @@ class AppShell extends StatefulWidget {
   final NotificationService notificationService;
   final ComplaintService complaintService;
   final WasteService wasteService;
+  final FeedbackService feedbackService;
   final ThemeService themeService;
 
   @override
@@ -205,6 +209,18 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  void _openFeedback() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => VolunteerFeedbackScreen(
+          feedbackService: widget.feedbackService,
+          campaignService: widget.campaignService,
+          initialVolunteerName: widget.authService.currentUser?.displayName ?? '',
+        ),
+      ),
+    );
+  }
+
   void _openAttendance() {
     Navigator.of(context).push<void>(
       MaterialPageRoute(
@@ -300,6 +316,7 @@ class _AppShellState extends State<AppShell> {
                 onOpenGallery: _openGallery,
                 onOpenAttendance: _openAttendance,
                 onOpenChecklist: _openChecklist,
+                onOpenFeedback: _openFeedback,
               ),
             ],
           ),
@@ -363,6 +380,7 @@ class _ProfileTab extends StatelessWidget {
     required this.onOpenGallery,
     required this.onOpenAttendance,
     required this.onOpenChecklist,
+    required this.onOpenFeedback,
   });
 
   final AuthService authService;
@@ -383,6 +401,7 @@ class _ProfileTab extends StatelessWidget {
   final VoidCallback onOpenGallery;
   final VoidCallback onOpenAttendance;
   final VoidCallback onOpenChecklist;
+  final VoidCallback onOpenFeedback;
 
   @override
   Widget build(BuildContext context) {
@@ -438,6 +457,33 @@ class _ProfileTab extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.mintTint,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.rate_review_outlined,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  title: const Text(
+                    'Campaign Feedback',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Rate drives & share your experience',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: onOpenFeedback,
                 ),
               ),
               const SizedBox(height: 12),
