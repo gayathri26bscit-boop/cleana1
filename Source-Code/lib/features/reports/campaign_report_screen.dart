@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/responsive.dart';
 import '../../models/complaint_report.dart';
 import '../../services/campaign_service.dart';
 import '../../services/complaint_service.dart';
@@ -177,376 +178,413 @@ Average Volunteer Rating: $avgRating / 5.0
               const SizedBox(width: 6),
             ],
           ),
-          body: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 700),
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 36),
-                children: [
-                  // Campaign scope filter strip
-                  SizedBox(
-                    height: 36,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: [
-                        _ScopeChip(
-                          label: 'All Campaigns',
-                          selected: _selectedCampaignId == null,
-                          onTap: () =>
-                              setState(() => _selectedCampaignId = null),
-                        ),
-                        ...campaigns.map(
-                          (c) => Padding(
-                            padding: const EdgeInsets.only(left: 8),
-                            child: _ScopeChip(
-                              label: c.title,
-                              selected: _selectedCampaignId == c.id,
-                              onTap: () =>
-                                  setState(() => _selectedCampaignId = c.id),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  // Executive Summary Banner
-                  Container(
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      gradient: AppColors.heroGradient,
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'EXECUTIVE SUMMARY',
-                          style: TextStyle(
-                            color: AppColors.softMint,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.8,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          scopeTitle,
-                          style: const TextStyle(
-                            color: AppColors.white,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _SummaryPill(
-                                value: '${completedActivities.length}',
-                                label: 'Done Tasks',
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: _SummaryPill(
-                                value: '${volunteers.length}',
-                                label: 'Volunteers',
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: _SummaryPill(
-                                value: '${complaints.length}',
-                                label: 'Complaints',
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: _SummaryPill(
-                                value: '${wasteKg.toStringAsFixed(0)}kg',
-                                label: 'Waste',
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  // Section 1: Completed Activities
-                  _SectionHeading(
-                    icon: Icons.task_alt_rounded,
-                    title: 'Completed Activities',
-                    badge: '${completedActivities.length} / ${tasks.length}',
-                  ),
-                  const SizedBox(height: 8),
-                  if (completedActivities.isEmpty)
-                    const Card(
-                      child: Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Text(
-                          'No completed activities for this scope yet.',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
+          body: ResponsiveContainer(
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(
+                context.responsivePadding,
+                16,
+                context.responsivePadding,
+                36,
+              ),
+              children: [
+                // Campaign scope filter strip
+                SizedBox(
+                  height: 36,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      _ScopeChip(
+                        label: 'All Campaigns',
+                        selected: _selectedCampaignId == null,
+                        onTap: () =>
+                            setState(() => _selectedCampaignId = null),
+                      ),
+                      ...campaigns.map(
+                        (c) => Padding(
+                          padding: const EdgeInsets.only(left: 8),
+                          child: _ScopeChip(
+                            label: c.title,
+                            selected: _selectedCampaignId == c.id,
+                            onTap: () =>
+                                setState(() => _selectedCampaignId = c.id),
                           ),
                         ),
                       ),
-                    )
-                  else
-                    ...completedActivities.map(
-                      (task) => Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Card(
-                          child: ListTile(
-                            leading: const Icon(
-                              Icons.check_circle_rounded,
-                              color: AppColors.tealAccent,
-                            ),
-                            title: Text(
-                              task.title,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            subtitle: Text(
-                              '${task.assigneeName} · ${widget.campaignService.campaignTitleById(task.campaignId)}',
-                              style: TextStyle(fontSize: 12, color: secondary),
-                            ),
-                            trailing: Text(
-                              task.dueLabel,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.primary,
-                              ),
-                            ),
-                          ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                // Executive Summary Banner
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    gradient: AppColors.heroGradient,
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'EXECUTIVE SUMMARY',
+                        style: TextStyle(
+                          color: AppColors.softMint,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.8,
                         ),
                       ),
-                    ),
-                  const SizedBox(height: 18),
-                  // Section 2: Volunteers
-                  _SectionHeading(
-                    icon: Icons.groups_rounded,
-                    title: 'Volunteers',
-                    badge: '${volunteers.length} listed',
-                  ),
-                  const SizedBox(height: 8),
-                  if (volunteers.isEmpty)
-                    const Card(
-                      child: Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Text(
-                          'No volunteers linked to this campaign yet.',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
-                          ),
+                      const SizedBox(height: 4),
+                      Text(
+                        scopeTitle,
+                        style: const TextStyle(
+                          color: AppColors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w900,
                         ),
                       ),
-                    )
-                  else
-                    ...volunteers.map(
-                      (vol) => Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Card(
-                          child: ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor: AppColors.mintTint,
-                              child: Text(
-                                vol.initials,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.primaryDark,
-                                ),
-                              ),
-                            ),
-                            title: Text(
-                              vol.name,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            subtitle: Text(
-                              '${vol.phoneNumber} · ${vol.email}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: 12, color: secondary),
-                            ),
-                          ),
+                      const SizedBox(height: 14),
+                      ResponsiveGrid(
+                        columns: context.gridColumns(
+                          mobile: 2,
+                          tablet: 4,
+                          desktop: 4,
                         ),
-                      ),
-                    ),
-                  const SizedBox(height: 18),
-                  // Section 3: Complaints
-                  _SectionHeading(
-                    icon: Icons.report_problem_outlined,
-                    title: 'Complaints',
-                    badge: '$openComplaints open · $resolvedComplaints resolved',
-                  ),
-                  const SizedBox(height: 8),
-                  ...complaints.map(
-                    (report) {
-                      final resolved = report.status == ComplaintStatus.resolved;
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Card(
-                          child: ListTile(
-                            leading: Icon(
-                              resolved
-                                  ? Icons.verified_outlined
-                                  : Icons.warning_amber_rounded,
-                              color: resolved
-                                  ? AppColors.tealAccent
-                                  : AppColors.warningFg,
-                            ),
-                            title: Text(
-                              report.title,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            subtitle: Text(
-                              '${report.location} · ${report.severity.label} severity',
-                              style: TextStyle(fontSize: 12, color: secondary),
-                            ),
-                            trailing: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: resolved
-                                    ? AppColors.mintTint
-                                    : AppColors.warningBg,
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Text(
-                                report.status.label,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: resolved
-                                      ? AppColors.primaryDark
-                                      : AppColors.warningFg,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 18),
-                  // Section 4: Waste & Feedback Reports
-                  _SectionHeading(
-                    icon: Icons.assessment_outlined,
-                    title: 'Waste & Feedback Reports',
-                    badge:
-                        '${wasteEntries.length} logs · ${feedback.length} reviews',
-                  ),
-                  const SizedBox(height: 8),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
+                        spacing: 8,
+                        runSpacing: 8,
                         children: [
-                          Expanded(
-                            child: Column(
-                              children: [
-                                Text(
-                                  '${wasteKg.toStringAsFixed(0)} kg',
-                                  style: const TextStyle(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w900,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                                Text(
-                                  'Waste Logged',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: secondary,
-                                  ),
-                                ),
-                              ],
-                            ),
+                          _SummaryPill(
+                            value: '${completedActivities.length}',
+                            label: 'Done Tasks',
                           ),
-                          Container(
-                            width: 1,
-                            height: 40,
-                            color: isDark
-                                ? AppColors.darkBorder
-                                : AppColors.borderLight,
+                          _SummaryPill(
+                            value: '${volunteers.length}',
+                            label: 'Volunteers',
                           ),
-                          Expanded(
-                            child: Column(
-                              children: [
-                                Text(
-                                  feedback.isEmpty
-                                      ? '—'
-                                      : '${avgRating.toStringAsFixed(1)} / 5',
-                                  style: const TextStyle(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w900,
-                                    color: AppColors.emerald,
-                                  ),
-                                ),
-                                Text(
-                                  'Avg Rating',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: secondary,
-                                  ),
-                                ),
-                              ],
-                            ),
+                          _SummaryPill(
+                            value: '${complaints.length}',
+                            label: 'Complaints',
+                          ),
+                          _SummaryPill(
+                            value: '${wasteKg.toStringAsFixed(0)}kg',
+                            label: 'Waste',
                           ),
                         ],
                       ),
-                    ),
+                    ],
                   ),
-                  if (feedback.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    ...feedback.take(2).map(
-                          (fb) => Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: Card(
-                              child: ListTile(
-                                leading: const Icon(
-                                  Icons.star_rounded,
-                                  color: Color(0xFFF59E0B),
+                ),
+                const SizedBox(height: 20),
+                ResponsiveGrid(
+                  columns: context.gridColumns(
+                    mobile: 1,
+                    tablet: 2,
+                    desktop: 2,
+                  ),
+                  spacing: 16,
+                  runSpacing: 18,
+                  children: [
+                    // Section 1: Completed Activities
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _SectionHeading(
+                          icon: Icons.task_alt_rounded,
+                          title: 'Completed Activities',
+                          badge:
+                              '${completedActivities.length} / ${tasks.length}',
+                        ),
+                        const SizedBox(height: 8),
+                        if (completedActivities.isEmpty)
+                          const Card(
+                            child: Padding(
+                              padding: EdgeInsets.all(16),
+                              child: Text(
+                                'No completed activities for this scope yet.',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textSecondary,
                                 ),
-                                title: Text(
-                                  '${fb.volunteerName} · ${fb.rating}/5',
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          )
+                        else
+                          ...completedActivities.map(
+                            (task) => Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Card(
+                                child: ListTile(
+                                  leading: const Icon(
+                                    Icons.check_circle_rounded,
+                                    color: AppColors.tealAccent,
                                   ),
-                                ),
-                                subtitle: Text(
-                                  fb.comment,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: secondary,
+                                  title: Text(
+                                    task.title,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    '${task.assigneeName} · ${widget.campaignService.campaignTitleById(task.campaignId)}',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: secondary,
+                                    ),
+                                  ),
+                                  trailing: Text(
+                                    task.dueLabel,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.primary,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
+                      ],
+                    ),
+                    // Section 2: Volunteers
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _SectionHeading(
+                          icon: Icons.groups_rounded,
+                          title: 'Volunteers',
+                          badge: '${volunteers.length} listed',
                         ),
+                        const SizedBox(height: 8),
+                        if (volunteers.isEmpty)
+                          const Card(
+                            child: Padding(
+                              padding: EdgeInsets.all(16),
+                              child: Text(
+                                'No volunteers linked to this campaign yet.',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          )
+                        else
+                          ...volunteers.map(
+                            (vol) => Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Card(
+                                child: ListTile(
+                                  leading: CircleAvatar(
+                                    backgroundColor: AppColors.mintTint,
+                                    child: Text(
+                                      vol.initials,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppColors.primaryDark,
+                                      ),
+                                    ),
+                                  ),
+                                  title: Text(
+                                    vol.name,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    '${vol.phoneNumber} · ${vol.email}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: secondary,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    // Section 3: Complaints
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _SectionHeading(
+                          icon: Icons.report_problem_outlined,
+                          title: 'Complaints',
+                          badge:
+                              '$openComplaints open · $resolvedComplaints resolved',
+                        ),
+                        const SizedBox(height: 8),
+                        ...complaints.map(
+                          (report) {
+                            final resolved =
+                                report.status == ComplaintStatus.resolved;
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Card(
+                                child: ListTile(
+                                  leading: Icon(
+                                    resolved
+                                        ? Icons.verified_outlined
+                                        : Icons.warning_amber_rounded,
+                                    color: resolved
+                                        ? AppColors.tealAccent
+                                        : AppColors.warningFg,
+                                  ),
+                                  title: Text(
+                                    report.title,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    '${report.location} · ${report.severity.label} severity',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: secondary,
+                                    ),
+                                  ),
+                                  trailing: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: resolved
+                                          ? AppColors.mintTint
+                                          : AppColors.warningBg,
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: Text(
+                                      report.status.label,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        color: resolved
+                                            ? AppColors.primaryDark
+                                            : AppColors.warningFg,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                    // Section 4: Waste & Feedback Reports
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _SectionHeading(
+                          icon: Icons.assessment_outlined,
+                          title: 'Waste & Feedback Reports',
+                          badge:
+                              '${wasteEntries.length} logs · ${feedback.length} reviews',
+                        ),
+                        const SizedBox(height: 8),
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        '${wasteKg.toStringAsFixed(0)} kg',
+                                        style: const TextStyle(
+                                          fontSize: 22,
+                                          fontWeight: FontWeight.w900,
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
+                                      Text(
+                                        'Waste Logged',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: secondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Container(
+                                  width: 1,
+                                  height: 40,
+                                  color: isDark
+                                      ? AppColors.darkBorder
+                                      : AppColors.borderLight,
+                                ),
+                                Expanded(
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        feedback.isEmpty
+                                            ? '—'
+                                            : '${avgRating.toStringAsFixed(1)} / 5',
+                                        style: const TextStyle(
+                                          fontSize: 22,
+                                          fontWeight: FontWeight.w900,
+                                          color: AppColors.emerald,
+                                        ),
+                                      ),
+                                      Text(
+                                        'Avg Rating',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: secondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (feedback.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          ...feedback.take(2).map(
+                                (fb) => Padding(
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: Card(
+                                    child: ListTile(
+                                      leading: const Icon(
+                                        Icons.star_rounded,
+                                        color: Color(0xFFF59E0B),
+                                      ),
+                                      title: Text(
+                                        '${fb.volunteerName} · ${fb.rating}/5',
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      subtitle: Text(
+                                        fb.comment,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: secondary,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                        ],
+                      ],
+                    ),
                   ],
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         );

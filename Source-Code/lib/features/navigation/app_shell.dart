@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/responsive.dart';
 import '../../models/app_notification.dart';
 import '../../models/cleanup_campaign.dart';
 import '../../models/volunteer_profile.dart';
@@ -13,6 +15,7 @@ import '../../services/notification_service.dart';
 import '../../services/theme_service.dart';
 import '../../services/volunteer_service.dart';
 import '../../services/waste_service.dart';
+import '../../shared/widgets/cleana_logo.dart';
 import '../admin/admin_dashboard_screen.dart';
 import '../announcements/community_announcements_screen.dart';
 import '../campaigns/campaign_details_screen.dart';
@@ -345,98 +348,337 @@ class _AppShellState extends State<AppShell> {
       builder: (context, _) {
         final user = widget.authService.currentUser;
         final unreadCount = widget.notificationService.unreadCount;
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        final deviceSize = context.deviceSize;
+        final isMobile = deviceSize == DeviceSize.mobile;
+        final isDesktop = deviceSize == DeviceSize.desktop;
 
+        final stack = IndexedStack(
+          index: _selectedIndex,
+          children: [
+            HomeScreen(
+              campaignService: widget.campaignService,
+              user: user,
+              onCreateCampaign: _openRegistrationPage,
+              onRegisterVolunteer: _openVolunteerRegistration,
+              onOpenDetails: _openCampaignDetails,
+              onOpenSchedule: _openSchedule,
+              onOpenNotifications: _openNotifications,
+              onReportComplaint: _openComplaintRegistration,
+              unreadNotificationCount: unreadCount,
+              onOpenTab: (index) => setState(() => _selectedIndex = index),
+            ),
+            CampaignListScreen(
+              campaignService: widget.campaignService,
+              onCreateCampaign: _openRegistrationPage,
+              onOpenDetails: _openCampaignDetails,
+              onOpenSearch: _openCampaignSearch,
+              onOpenProgress: _openCampaignProgress,
+            ),
+            DashboardScreen(
+              campaignService: widget.campaignService,
+              onOpenVolunteers: _openVolunteerDashboard,
+              onOpenTaskAssignment: _openTaskAssignment,
+              onOpenWasteTracking: _openWasteTracking,
+              onOpenChecklist: _openChecklist,
+              onOpenAdminDashboard: _openAdminDashboard,
+            ),
+            _ProfileTab(
+              authService: widget.authService,
+              campaignService: widget.campaignService,
+              volunteerService: widget.volunteerService,
+              notificationService: widget.notificationService,
+              complaintService: widget.complaintService,
+              wasteService: widget.wasteService,
+              themeService: widget.themeService,
+              onRegisterVolunteer: _openVolunteerRegistration,
+              onOpenVolunteerDashboard: _openVolunteerDashboard,
+              onOpenTaskAssignment: _openTaskAssignment,
+              onOpenSchedule: _openSchedule,
+              onOpenSearch: _openCampaignSearch,
+              onOpenNotifications: _openNotifications,
+              onOpenComplaints: _openComplaintRegistration,
+              onOpenWasteTracking: _openWasteTracking,
+              onOpenGallery: _openGallery,
+              onOpenAttendance: _openAttendance,
+              onOpenChecklist: _openChecklist,
+              onOpenFeedback: _openFeedback,
+              onOpenAnnouncements: _openAnnouncements,
+              onOpenProgress: _openCampaignProgress,
+              onOpenRecyclingGuide: _openRecyclingGuide,
+              onOpenAdminDashboard: _openAdminDashboard,
+              onOpenCampaignReport: _openCampaignReport,
+            ),
+          ],
+        );
+
+        if (isMobile) {
+          return Scaffold(
+            body: stack,
+            floatingActionButton: FloatingActionButton(
+              tooltip: 'Host cleanup drive',
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.white,
+              onPressed: _openRegistrationPage,
+              child: const Icon(Icons.add_rounded),
+            ),
+            bottomNavigationBar: NavigationBar(
+              selectedIndex: _selectedIndex,
+              onDestinationSelected: (index) =>
+                  setState(() => _selectedIndex = index),
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.home_outlined),
+                  selectedIcon: Icon(Icons.home_rounded),
+                  label: 'Home',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.campaign_outlined),
+                  selectedIcon: Icon(Icons.campaign_rounded),
+                  label: 'Campaigns',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.dashboard_outlined),
+                  selectedIcon: Icon(Icons.dashboard_rounded),
+                  label: 'Dashboard',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.person_outline_rounded),
+                  selectedIcon: Icon(Icons.person_rounded),
+                  label: 'Profile',
+                ),
+              ],
+            ),
+          );
+        }
+
+        // Tablet (compact NavigationRail) & Laptop/Desktop (extended NavigationRail)
         return Scaffold(
-          body: IndexedStack(
-            index: _selectedIndex,
+          body: Row(
             children: [
-              HomeScreen(
-                campaignService: widget.campaignService,
-                user: user,
-                onCreateCampaign: _openRegistrationPage,
-                onRegisterVolunteer: _openVolunteerRegistration,
-                onOpenDetails: _openCampaignDetails,
-                onOpenSchedule: _openSchedule,
-                onOpenNotifications: _openNotifications,
-                onReportComplaint: _openComplaintRegistration,
-                unreadNotificationCount: unreadCount,
-                onOpenTab: (index) => setState(() => _selectedIndex = index),
+              SafeArea(
+                right: false,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: isDark ? AppColors.darkSurface : AppColors.white,
+                    border: Border(
+                      right: BorderSide(
+                        color: isDark
+                            ? AppColors.darkBorder
+                            : AppColors.borderLight,
+                      ),
+                    ),
+                  ),
+                  child: NavigationRail(
+                    backgroundColor: Colors.transparent,
+                    extended: isDesktop,
+                    minExtendedWidth: 232,
+                    selectedIndex: _selectedIndex,
+                    labelType: isDesktop
+                        ? NavigationRailLabelType.none
+                        : NavigationRailLabelType.all,
+                    onDestinationSelected: (index) =>
+                        setState(() => _selectedIndex = index),
+                    leading: SizedBox(
+                      width: isDesktop ? 232 : 76,
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          isDesktop ? 16 : 0,
+                          14,
+                          isDesktop ? 16 : 0,
+                          18,
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: isDesktop
+                              ? CrossAxisAlignment.stretch
+                              : CrossAxisAlignment.center,
+                          children: [
+                            if (isDesktop)
+                              const Row(
+                                children: [
+                                  CleanaLogo(
+                                    size: 38,
+                                    borderRadius: 12,
+                                    backgroundColor: AppColors.mintTint,
+                                    iconColor: AppColors.primary,
+                                  ),
+                                  SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          AppConstants.appName,
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w900,
+                                            height: 1.0,
+                                          ),
+                                        ),
+                                        SizedBox(height: 2),
+                                        Text(
+                                          'Community Cleanup',
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            color: AppColors.textSecondary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              )
+                            else
+                              const CleanaLogo(
+                                size: 38,
+                                borderRadius: 12,
+                                backgroundColor: AppColors.mintTint,
+                                iconColor: AppColors.primary,
+                              ),
+                            const SizedBox(height: 14),
+                            if (isDesktop)
+                              FilledButton.icon(
+                                onPressed: _openRegistrationPage,
+                                icon: const Icon(Icons.add_rounded, size: 18),
+                                label: const Text('Host Drive'),
+                              )
+                            else
+                              FloatingActionButton.small(
+                                tooltip: 'Host cleanup drive',
+                                elevation: 0,
+                                backgroundColor: AppColors.primary,
+                                foregroundColor: AppColors.white,
+                                onPressed: _openRegistrationPage,
+                                child: const Icon(Icons.add_rounded),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    trailing: Expanded(
+                      child: SizedBox(
+                        width: isDesktop ? 232 : 76,
+                        child: Align(
+                          alignment: Alignment.bottomCenter,
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              isDesktop ? 16 : 0,
+                              12,
+                              isDesktop ? 16 : 0,
+                              16,
+                            ),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(14),
+                              onTap: () => setState(() => _selectedIndex = 3),
+                              child: isDesktop
+                                  ? Container(
+                                      padding: const EdgeInsets.all(10),
+                                      decoration: BoxDecoration(
+                                        color: isDark
+                                            ? AppColors.darkCard
+                                            : AppColors.mintSurface,
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(
+                                          color: isDark
+                                              ? AppColors.darkBorder
+                                              : AppColors.softMint,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          CircleAvatar(
+                                            radius: 17,
+                                            backgroundColor: AppColors.primary,
+                                            child: Text(
+                                              user?.initials ?? 'CL',
+                                              style: const TextStyle(
+                                                color: AppColors.white,
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  user?.displayName ??
+                                                      'Volunteer',
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: const TextStyle(
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w800,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  user?.email ?? '',
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: const TextStyle(
+                                                    fontSize: 11,
+                                                    color:
+                                                        AppColors.textSecondary,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    )
+                                  : CircleAvatar(
+                                      radius: 18,
+                                      backgroundColor: AppColors.primary,
+                                      child: Text(
+                                        user?.initials ?? 'CL',
+                                        style: const TextStyle(
+                                          color: AppColors.white,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    destinations: const [
+                      NavigationRailDestination(
+                        icon: Icon(Icons.home_outlined),
+                        selectedIcon: Icon(Icons.home_rounded),
+                        label: Text('Home'),
+                      ),
+                      NavigationRailDestination(
+                        icon: Icon(Icons.campaign_outlined),
+                        selectedIcon: Icon(Icons.campaign_rounded),
+                        label: Text('Campaigns'),
+                      ),
+                      NavigationRailDestination(
+                        icon: Icon(Icons.dashboard_outlined),
+                        selectedIcon: Icon(Icons.dashboard_rounded),
+                        label: Text('Dashboard'),
+                      ),
+                      NavigationRailDestination(
+                        icon: Icon(Icons.person_outline_rounded),
+                        selectedIcon: Icon(Icons.person_rounded),
+                        label: Text('Profile'),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              CampaignListScreen(
-                campaignService: widget.campaignService,
-                onCreateCampaign: _openRegistrationPage,
-                onOpenDetails: _openCampaignDetails,
-                onOpenSearch: _openCampaignSearch,
-                onOpenProgress: _openCampaignProgress,
-              ),
-              DashboardScreen(
-                campaignService: widget.campaignService,
-                onOpenVolunteers: _openVolunteerDashboard,
-                onOpenTaskAssignment: _openTaskAssignment,
-                onOpenWasteTracking: _openWasteTracking,
-                onOpenChecklist: _openChecklist,
-                onOpenAdminDashboard: _openAdminDashboard,
-              ),
-              _ProfileTab(
-                authService: widget.authService,
-                campaignService: widget.campaignService,
-                volunteerService: widget.volunteerService,
-                notificationService: widget.notificationService,
-                complaintService: widget.complaintService,
-                wasteService: widget.wasteService,
-                themeService: widget.themeService,
-                onRegisterVolunteer: _openVolunteerRegistration,
-                onOpenVolunteerDashboard: _openVolunteerDashboard,
-                onOpenTaskAssignment: _openTaskAssignment,
-                onOpenSchedule: _openSchedule,
-                onOpenSearch: _openCampaignSearch,
-                onOpenNotifications: _openNotifications,
-                onOpenComplaints: _openComplaintRegistration,
-                onOpenWasteTracking: _openWasteTracking,
-                onOpenGallery: _openGallery,
-                onOpenAttendance: _openAttendance,
-                onOpenChecklist: _openChecklist,
-                onOpenFeedback: _openFeedback,
-                onOpenAnnouncements: _openAnnouncements,
-                onOpenProgress: _openCampaignProgress,
-                onOpenRecyclingGuide: _openRecyclingGuide,
-                onOpenAdminDashboard: _openAdminDashboard,
-                onOpenCampaignReport: _openCampaignReport,
-              ),
-            ],
-          ),
-          floatingActionButton: FloatingActionButton(
-            tooltip: 'Host cleanup drive',
-            backgroundColor: AppColors.primary,
-            foregroundColor: AppColors.white,
-            onPressed: _openRegistrationPage,
-            child: const Icon(Icons.add_rounded),
-          ),
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: _selectedIndex,
-            onDestinationSelected: (index) =>
-                setState(() => _selectedIndex = index),
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home_rounded),
-                label: 'Home',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.campaign_outlined),
-                selectedIcon: Icon(Icons.campaign_rounded),
-                label: 'Campaigns',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.dashboard_outlined),
-                selectedIcon: Icon(Icons.dashboard_rounded),
-                label: 'Dashboard',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.person_outline_rounded),
-                selectedIcon: Icon(Icons.person_rounded),
-                label: 'Profile',
-              ),
+              Expanded(child: stack),
             ],
           ),
         );
@@ -505,540 +747,266 @@ class _ProfileTab extends StatelessWidget {
       listenable: volunteerService,
       builder: (context, _) {
         final registered = volunteerService.allVolunteers;
+        final shortcutCards = <Widget>[
+          _ProfileLinkCard(
+            icon: Icons.summarize_outlined,
+            title: 'Campaign Report',
+            subtitle: 'Completed activities, volunteers & complaints',
+            onTap: onOpenCampaignReport,
+            boldTitle: true,
+          ),
+          _ProfileLinkCard(
+            icon: Icons.admin_panel_settings_rounded,
+            title: 'Admin Dashboard',
+            subtitle: 'Manage campaigns, volunteers, complaints & reports',
+            onTap: onOpenAdminDashboard,
+            iconBackground: AppColors.primary,
+            iconColor: AppColors.white,
+            boldTitle: true,
+          ),
+          _ProfileLinkCard(
+            icon: Icons.menu_book_rounded,
+            title: 'Recycling Awareness',
+            subtitle: 'Waste segregation bins & sorting tips',
+            onTap: onOpenRecyclingGuide,
+          ),
+          _ProfileLinkCard(
+            icon: Icons.trending_up_rounded,
+            title: 'Campaign Progress',
+            subtitle: 'Progress bars & completion percentages',
+            onTap: onOpenProgress,
+          ),
+          _ProfileLinkCard(
+            icon: Icons.campaign_outlined,
+            title: 'Community Announcements',
+            subtitle: 'Upcoming events & important info',
+            onTap: onOpenAnnouncements,
+          ),
+          _ProfileLinkCard(
+            icon: Icons.rate_review_outlined,
+            title: 'Campaign Feedback',
+            subtitle: 'Rate drives & share your experience',
+            onTap: onOpenFeedback,
+          ),
+          _ProfileLinkCard(
+            icon: Icons.checklist_rounded,
+            title: 'Cleanup Checklist',
+            subtitle: 'Completed & pending activity tracker',
+            onTap: onOpenChecklist,
+          ),
+          _ProfileLinkCard(
+            icon: Icons.volunteer_activism_outlined,
+            title: 'Volunteer Registration',
+            subtitle: registered.isEmpty
+                ? 'Register with name, email, phone & address'
+                : '${registered.length} volunteer profile(s) registered',
+            onTap: onRegisterVolunteer,
+          ),
+          _ProfileLinkCard(
+            icon: Icons.groups_rounded,
+            title: 'Volunteer Dashboard',
+            subtitle: 'View contacts & assigned tasks (${registered.length})',
+            onTap: onOpenVolunteerDashboard,
+          ),
+          _ProfileLinkCard(
+            icon: Icons.assignment_ind_outlined,
+            title: 'Task Assignment',
+            subtitle: 'Assign & reassign cleanup tasks to volunteers',
+            onTap: onOpenTaskAssignment,
+          ),
+          _ProfileLinkCard(
+            icon: Icons.calendar_month_outlined,
+            title: 'Cleanup Schedule',
+            subtitle: 'Calendar of upcoming campaign dates',
+            onTap: onOpenSchedule,
+          ),
+          _ProfileLinkCard(
+            icon: Icons.search_rounded,
+            title: 'Search Campaigns',
+            subtitle: 'Find drives by name, date & location',
+            onTap: onOpenSearch,
+          ),
+          _ProfileLinkCard(
+            icon: Icons.notifications_none_rounded,
+            title: 'Notifications',
+            subtitle: notificationService.unreadCount == 0
+                ? 'All caught up on announcements'
+                : '${notificationService.unreadCount} unread announcement(s)',
+            onTap: onOpenNotifications,
+          ),
+          _ProfileLinkCard(
+            icon: Icons.report_problem_outlined,
+            title: 'Report Unclean Place',
+            subtitle:
+                '${complaintService.openReportsCount} open complaint(s) awaiting cleanup',
+            onTap: onOpenComplaints,
+            iconBackground: AppColors.warningBg,
+            iconColor: AppColors.warningFg,
+          ),
+          _ProfileLinkCard(
+            icon: Icons.recycling_rounded,
+            title: 'Waste Tracking',
+            subtitle:
+                '${wasteService.totalCollectedKg.toStringAsFixed(0)} kg collected across campaigns',
+            onTap: onOpenWasteTracking,
+          ),
+          _ProfileLinkCard(
+            icon: Icons.compare_rounded,
+            title: 'Before & After Gallery',
+            subtitle: 'View completed cleanup transformations',
+            onTap: onOpenGallery,
+          ),
+          _ProfileLinkCard(
+            icon: Icons.fact_check_outlined,
+            title: 'Volunteer Attendance',
+            subtitle: 'Mark present & absent status per drive',
+            onTap: onOpenAttendance,
+          ),
+        ];
+
         return Scaffold(
           appBar: AppBar(title: const Text('Profile')),
-          body: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 28,
-                        backgroundColor: AppColors.primary,
-                        child: Text(
-                          user?.initials ?? 'CL',
-                          style: const TextStyle(
-                            color: AppColors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
+          body: ResponsiveContainer(
+            child: ListView(
+              padding: EdgeInsets.all(context.responsivePadding),
+              children: [
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 28,
+                          backgroundColor: AppColors.primary,
+                          child: Text(
+                            user?.initials ?? 'CL',
+                            style: const TextStyle(
+                              color: AppColors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              user?.displayName ?? 'Volunteer',
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                user?.displayName ?? 'Volunteer',
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              user?.email ?? '',
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: AppColors.textSecondary,
+                              const SizedBox(height: 2),
+                              Text(
+                                user?.email ?? '',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: AppColors.textSecondary,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: ListTile(
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.mintTint,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.summarize_outlined,
-                      color: AppColors.primary,
-                    ),
+                const SizedBox(height: 12),
+                ResponsiveGrid(
+                  columns: context.gridColumns(
+                    mobile: 1,
+                    tablet: 2,
+                    desktop: 3,
                   ),
-                  title: const Text(
-                    'Campaign Report',
-                    style: TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                  subtitle: const Text(
-                    'Completed activities, volunteers & complaints',
-                    style: TextStyle(fontSize: 12),
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: onOpenCampaignReport,
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: shortcutCards,
                 ),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: ListTile(
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(12),
+                const SizedBox(height: 12),
+                Card(
+                  child: SwitchListTile(
+                    title: const Text('Dark Mode'),
+                    subtitle: const Text(
+                      'Toggle between light green & dark theme',
                     ),
-                    child: const Icon(
-                      Icons.admin_panel_settings_rounded,
-                      color: AppColors.white,
-                    ),
+                    value: themeService.isDarkMode,
+                    activeThumbColor: AppColors.primary,
+                    onChanged: (_) => themeService.toggleLightDark(),
                   ),
-                  title: const Text(
-                    'Admin Dashboard',
-                    style: TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                  subtitle: const Text(
-                    'Manage campaigns, volunteers, complaints & reports',
-                    style: TextStyle(fontSize: 12),
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: onOpenAdminDashboard,
                 ),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: ListTile(
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.mintTint,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.menu_book_rounded,
-                      color: AppColors.primary,
+                const SizedBox(height: 16),
+                Align(
+                  alignment: context.isMobile
+                      ? Alignment.center
+                      : Alignment.centerRight,
+                  child: SizedBox(
+                    width: context.isMobile ? double.infinity : 200,
+                    child: OutlinedButton.icon(
+                      onPressed: authService.signOut,
+                      icon: const Icon(Icons.logout_rounded),
+                      label: const Text('Log Out'),
                     ),
                   ),
-                  title: const Text(
-                    'Recycling Awareness',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: const Text(
-                    'Waste segregation bins & sorting tips',
-                    style: TextStyle(fontSize: 12),
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: onOpenRecyclingGuide,
                 ),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: ListTile(
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.mintTint,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.trending_up_rounded,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  title: const Text(
-                    'Campaign Progress',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: const Text(
-                    'Progress bars & completion percentages',
-                    style: TextStyle(fontSize: 12),
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: onOpenProgress,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: ListTile(
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.mintTint,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.campaign_outlined,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  title: const Text(
-                    'Community Announcements',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: const Text(
-                    'Upcoming events & important info',
-                    style: TextStyle(fontSize: 12),
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: onOpenAnnouncements,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: ListTile(
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.mintTint,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.rate_review_outlined,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  title: const Text(
-                    'Campaign Feedback',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: const Text(
-                    'Rate drives & share your experience',
-                    style: TextStyle(fontSize: 12),
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: onOpenFeedback,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: ListTile(
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.mintTint,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.checklist_rounded,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  title: const Text(
-                    'Cleanup Checklist',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: const Text(
-                    'Completed & pending activity tracker',
-                    style: TextStyle(fontSize: 12),
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: onOpenChecklist,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: ListTile(
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.mintTint,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.volunteer_activism_outlined,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  title: const Text(
-                    'Volunteer Registration',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: Text(
-                    registered.isEmpty
-                        ? 'Register with name, email, phone & address'
-                        : '${registered.length} volunteer profile(s) registered',
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: onRegisterVolunteer,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: ListTile(
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.mintTint,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.groups_rounded,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  title: const Text(
-                    'Volunteer Dashboard',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: Text(
-                    'View contacts & assigned tasks (${registered.length})',
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: onOpenVolunteerDashboard,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: ListTile(
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.mintTint,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.assignment_ind_outlined,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  title: const Text(
-                    'Task Assignment',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: const Text(
-                    'Assign & reassign cleanup tasks to volunteers',
-                    style: TextStyle(fontSize: 12),
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: onOpenTaskAssignment,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: ListTile(
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.mintTint,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.calendar_month_outlined,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  title: const Text(
-                    'Cleanup Schedule',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: const Text(
-                    'Calendar of upcoming campaign dates',
-                    style: TextStyle(fontSize: 12),
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: onOpenSchedule,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: ListTile(
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.mintTint,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.search_rounded,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  title: const Text(
-                    'Search Campaigns',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: const Text(
-                    'Find drives by name, date & location',
-                    style: TextStyle(fontSize: 12),
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: onOpenSearch,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: ListTile(
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.mintTint,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.notifications_none_rounded,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  title: const Text(
-                    'Notifications',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: Text(
-                    notificationService.unreadCount == 0
-                        ? 'All caught up on announcements'
-                        : '${notificationService.unreadCount} unread announcement(s)',
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: onOpenNotifications,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: ListTile(
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.warningBg,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.report_problem_outlined,
-                      color: AppColors.warningFg,
-                    ),
-                  ),
-                  title: const Text(
-                    'Report Unclean Place',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: Text(
-                    '${complaintService.openReportsCount} open complaint(s) awaiting cleanup',
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: onOpenComplaints,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: ListTile(
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.mintTint,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.recycling_rounded,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  title: const Text(
-                    'Waste Tracking',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: Text(
-                    '${wasteService.totalCollectedKg.toStringAsFixed(0)} kg collected across campaigns',
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: onOpenWasteTracking,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: ListTile(
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.mintTint,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.compare_rounded,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  title: const Text(
-                    'Before & After Gallery',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: const Text(
-                    'View completed cleanup transformations',
-                    style: TextStyle(fontSize: 12),
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: onOpenGallery,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: ListTile(
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.mintTint,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.fact_check_outlined,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  title: const Text(
-                    'Volunteer Attendance',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: const Text(
-                    'Mark present & absent status per drive',
-                    style: TextStyle(fontSize: 12),
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: onOpenAttendance,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: SwitchListTile(
-                  title: const Text('Dark Mode'),
-                  subtitle: const Text(
-                    'Toggle between light green & dark theme',
-                  ),
-                  value: themeService.isDarkMode,
-                  activeThumbColor: AppColors.primary,
-                  onChanged: (_) => themeService.toggleLightDark(),
-                ),
-              ),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: authService.signOut,
-                icon: const Icon(Icons.logout_rounded),
-                label: const Text('Log Out'),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
+    );
+  }
+}
+
+class _ProfileLinkCard extends StatelessWidget {
+  const _ProfileLinkCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    this.iconBackground = AppColors.mintTint,
+    this.iconColor = AppColors.primary,
+    this.boldTitle = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final Color iconBackground;
+  final Color iconColor;
+  final bool boldTitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: ListTile(
+        leading: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: iconBackground,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(icon, color: iconColor),
+        ),
+        title: Text(
+          title,
+          style: TextStyle(
+            fontWeight: boldTitle ? FontWeight.w800 : FontWeight.w700,
+          ),
+        ),
+        subtitle: Text(
+          subtitle,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 12),
+        ),
+        trailing: const Icon(Icons.chevron_right_rounded),
+        onTap: onTap,
+      ),
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/responsive.dart';
 import '../../../models/cleanup_campaign.dart';
 import '../../../models/user_account.dart';
 import '../../../services/campaign_service.dart';
@@ -228,105 +229,147 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          body: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 640),
-              child: ListView(
-                padding: const EdgeInsets.only(bottom: 96),
-                children: [
-                  // Rounded white greeting & search header
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
-                    decoration: BoxDecoration(
-                      color: isDark ? AppColors.darkSurface : AppColors.white,
-                      borderRadius: const BorderRadius.vertical(
-                        bottom: Radius.circular(24),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primaryDark
-                              .withValues(alpha: isDark ? 0.2 : 0.06),
-                          blurRadius: 14,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
+          body: ResponsiveContainer(
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: 96),
+              children: [
+                // Rounded white greeting & search header
+                Container(
+                  padding: EdgeInsets.fromLTRB(
+                    context.responsivePadding,
+                    14,
+                    context.responsivePadding,
+                    18,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isDark ? AppColors.darkSurface : AppColors.white,
+                    borderRadius: const BorderRadius.vertical(
+                      bottom: Radius.circular(24),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${_greeting()}, $displayName',
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleLarge
-                              ?.copyWith(fontWeight: FontWeight.w800),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.primaryDark
+                            .withValues(alpha: isDark ? 0.2 : 0.06),
+                        blurRadius: 14,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${_greeting()}, $displayName',
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleLarge
+                            ?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Ready to make your neighborhood cleaner today?',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: isDark
+                              ? AppColors.darkTextSecondary
+                              : AppColors.textSecondary,
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Ready to make your neighborhood cleaner today?',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: isDark
-                                ? AppColors.darkTextSecondary
-                                : AppColors.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: _searchController,
-                                onChanged: service.setSearchQuery,
-                                decoration: InputDecoration(
-                                  hintText: 'Search drives, parks, beaches...',
-                                  prefixIcon: const Icon(
-                                    Icons.search_rounded,
-                                    size: 20,
-                                  ),
-                                  suffixIcon: _searchController.text.isEmpty
-                                      ? null
-                                      : IconButton(
-                                          onPressed: () {
-                                            _searchController.clear();
-                                            service.setSearchQuery('');
-                                          },
-                                          icon: const Icon(
-                                            Icons.close_rounded,
-                                            size: 18,
-                                          ),
-                                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _searchController,
+                              onChanged: service.setSearchQuery,
+                              decoration: InputDecoration(
+                                hintText: 'Search drives, parks, beaches...',
+                                prefixIcon: const Icon(
+                                  Icons.search_rounded,
+                                  size: 20,
                                 ),
+                                suffixIcon: _searchController.text.isEmpty
+                                    ? null
+                                    : IconButton(
+                                        onPressed: () {
+                                          _searchController.clear();
+                                          service.setSearchQuery('');
+                                        },
+                                        icon: const Icon(
+                                          Icons.close_rounded,
+                                          size: 18,
+                                        ),
+                                      ),
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            SizedBox(
-                              height: 48,
-                              width: 48,
-                              child: IconButton.filled(
-                                tooltip: 'Host new drive',
-                                style: IconButton.styleFrom(
-                                  backgroundColor: AppColors.primary,
-                                  foregroundColor: AppColors.white,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(14),
-                                  ),
+                          ),
+                          const SizedBox(width: 8),
+                          SizedBox(
+                            height: 48,
+                            width: 48,
+                            child: IconButton.filled(
+                              tooltip: 'Host new drive',
+                              style: IconButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                                foregroundColor: AppColors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
                                 ),
-                                onPressed: widget.onCreateCampaign,
-                                icon: const Icon(Icons.tune_rounded),
+                              ),
+                              onPressed: widget.onCreateCampaign,
+                              icon: const Icon(Icons.tune_rounded),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    context.responsivePadding,
+                    16,
+                    context.responsivePadding,
+                    0,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (context.isDesktop)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              flex: 6,
+                              child: ImpactHeroCard(
+                                totalVolunteers: service.totalVolunteers,
+                                monthlyProgress: service.monthlyGoalProgress,
+                                onStartCampaign: widget.onCreateCampaign,
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              flex: 5,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  QuickActionRow(
+                                    onHost: widget.onCreateCampaign,
+                                    onJoin: _scrollToUpcoming,
+                                    onReport: widget.onReportComplaint ??
+                                        () => _showSnack(
+                                              'Spot Reporting will open in the Report flow.',
+                                            ),
+                                    onSquads: widget.onRegisterVolunteer,
+                                  ),
+                                  const SizedBox(height: 14),
+                                  _EcoStreakCard(isDark: isDark),
+                                ],
                               ),
                             ),
                           ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
+                        )
+                      else ...[
                         ImpactHeroCard(
                           totalVolunteers: service.totalVolunteers,
                           monthlyProgress: service.monthlyGoalProgress,
@@ -342,226 +385,244 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                           onSquads: widget.onRegisterVolunteer,
                         ),
-                        const SizedBox(height: 14),
-                        // Category Filter Chips
-                        SizedBox(
-                          height: 38,
-                          child: ListView(
-                            scrollDirection: Axis.horizontal,
-                            children: [
-                              _CategoryChip(
-                                label: 'All',
-                                selected: service.selectedCategory == null,
-                                onTap: () => service.setCategory(null),
-                              ),
-                              ...CampaignCategory.values.map(
-                                (category) => Padding(
-                                  padding: const EdgeInsets.only(left: 8),
-                                  child: _CategoryChip(
-                                    label: category.label,
-                                    selected:
-                                        service.selectedCategory == category,
-                                    onTap: () => service.setCategory(category),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        if (featured != null) ...[
-                          FeaturedCampaignCard(
-                            campaign: featured,
-                            onTap: () => widget.onOpenDetails(featured),
-                            onToggleJoin: () async {
-                              await service.toggleJoin(featured.id);
-                              if (!context.mounted) return;
-                              final joined = service.allCampaigns
-                                  .firstWhere((c) => c.id == featured.id)
-                                  .isJoined;
-                              _showSnack(
-                                joined
-                                    ? 'Joined "${featured.title}"'
-                                    : 'Left "${featured.title}"',
-                              );
-                            },
-                            onToggleBookmark: () async {
-                              await service.toggleBookmark(featured.id);
-                              if (!context.mounted) return;
-                              final saved = service.allCampaigns
-                                  .firstWhere((c) => c.id == featured.id)
-                                  .isBookmarked;
-                              _showSnack(
-                                saved
-                                    ? 'Saved to bookmarks'
-                                    : 'Removed from bookmarks',
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 14),
-                        ],
-                        // Personal Eco Streak Strip
-                        Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: isDark
-                                ? const Color(0xFF163223)
-                                : AppColors.mintSurface,
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(
-                              color: isDark
-                                  ? AppColors.darkBorder
-                                  : AppColors.softMint,
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: AppColors.emerald,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: const Icon(
-                                  Icons.star_rounded,
-                                  color: AppColors.white,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      '3-Cleanup Streak · +120 Eco Points',
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w800,
-                                        color: isDark
-                                            ? AppColors.darkTextPrimary
-                                            : AppColors.primaryDark,
-                                      ),
-                                    ),
-                                    Text(
-                                      'Badge unlocked: Green Guardian',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: isDark
-                                            ? AppColors.darkTextSecondary
-                                            : AppColors.textSecondary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: isDark
-                                      ? AppColors.darkCard
-                                      : AppColors.white,
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                                child: const Text(
-                                  'Lv. 4',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 18),
-                        // Upcoming Near You
-                        Row(
-                          key: _upcomingKey,
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      ],
+                      const SizedBox(height: 14),
+                      // Category Filter Chips
+                      SizedBox(
+                        height: 38,
+                        child: ListView(
+                          scrollDirection: Axis.horizontal,
                           children: [
-                            Text(
-                              'Upcoming Near You',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleSmall
-                                  ?.copyWith(fontWeight: FontWeight.w800),
+                            _CategoryChip(
+                              label: 'All',
+                              selected: service.selectedCategory == null,
+                              onTap: () => service.setCategory(null),
                             ),
-                            TextButton(
-                              onPressed: () => widget.onOpenTab(1),
-                              child: const Text(
-                                'See all',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.primary,
+                            ...CampaignCategory.values.map(
+                              (category) => Padding(
+                                padding: const EdgeInsets.only(left: 8),
+                                child: _CategoryChip(
+                                  label: category.label,
+                                  selected:
+                                      service.selectedCategory == category,
+                                  onTap: () => service.setCategory(category),
                                 ),
                               ),
                             ),
                           ],
                         ),
-                        if (featured == null)
-                          EmptyStateView(
-                            icon: Icons.search_off_rounded,
-                            title: 'No matching campaigns',
-                            message:
-                                'Try another filter or start your own cleanup drive.',
-                            actionLabel: 'Clear Filters',
-                            onAction: () {
-                              _searchController.clear();
-                              service
-                                ..setCategory(null)
-                                ..setSearchQuery('');
-                            },
-                          )
-                        else if (upcoming.isEmpty)
-                          const Card(
-                            child: Padding(
-                              padding: EdgeInsets.all(14),
-                              child: Text(
-                                'Showing the featured match for this filter.',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
+                      ),
+                      const SizedBox(height: 14),
+                      if (featured != null) ...[
+                        FeaturedCampaignCard(
+                          campaign: featured,
+                          onTap: () => widget.onOpenDetails(featured),
+                          onToggleJoin: () async {
+                            await service.toggleJoin(featured.id);
+                            if (!context.mounted) return;
+                            final joined = service.allCampaigns
+                                .firstWhere((c) => c.id == featured.id)
+                                .isJoined;
+                            _showSnack(
+                              joined
+                                  ? 'Joined "${featured.title}"'
+                                  : 'Left "${featured.title}"',
+                            );
+                          },
+                          onToggleBookmark: () async {
+                            await service.toggleBookmark(featured.id);
+                            if (!context.mounted) return;
+                            final saved = service.allCampaigns
+                                .firstWhere((c) => c.id == featured.id)
+                                .isBookmarked;
+                            _showSnack(
+                              saved
+                                  ? 'Saved to bookmarks'
+                                  : 'Removed from bookmarks',
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 14),
+                      ],
+                      if (!context.isDesktop) ...[
+                        _EcoStreakCard(isDark: isDark),
+                        const SizedBox(height: 18),
+                      ] else
+                        const SizedBox(height: 6),
+                      // Upcoming Near You
+                      Row(
+                        key: _upcomingKey,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Upcoming Near You',
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleSmall
+                                  ?.copyWith(fontWeight: FontWeight.w800),
                             ),
-                          )
-                        else
-                          ...upcoming.map(
-                            (campaign) => Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: CampaignListTile(
-                                campaign: campaign,
-                                onTap: () => widget.onOpenDetails(campaign),
-                                onToggleJoin: () async {
-                                  await service.toggleJoin(campaign.id);
-                                  if (!context.mounted) return;
-                                  final joined = service.allCampaigns
-                                      .firstWhere((c) => c.id == campaign.id)
-                                      .isJoined;
-                                  _showSnack(
-                                    joined
-                                        ? 'Joined "${campaign.title}"'
-                                        : 'Left "${campaign.title}"',
-                                  );
-                                },
+                          ),
+                          TextButton(
+                            onPressed: () => widget.onOpenTab(1),
+                            child: const Text(
+                              'See all',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.primary,
                               ),
                             ),
                           ),
-                      ],
-                    ),
+                        ],
+                      ),
+                      if (featured == null)
+                        EmptyStateView(
+                          icon: Icons.search_off_rounded,
+                          title: 'No matching campaigns',
+                          message:
+                              'Try another filter or start your own cleanup drive.',
+                          actionLabel: 'Clear Filters',
+                          onAction: () {
+                            _searchController.clear();
+                            service
+                              ..setCategory(null)
+                              ..setSearchQuery('');
+                          },
+                        )
+                      else if (upcoming.isEmpty)
+                        const Card(
+                          child: Padding(
+                            padding: EdgeInsets.all(14),
+                            child: Text(
+                              'Showing the featured match for this filter.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ),
+                        )
+                      else
+                        ResponsiveGrid(
+                          columns: context.gridColumns(
+                            mobile: 1,
+                            tablet: 2,
+                            desktop: 2,
+                          ),
+                          spacing: 12,
+                          runSpacing: 10,
+                          children: upcoming
+                              .map(
+                                (campaign) => CampaignListTile(
+                                  campaign: campaign,
+                                  onTap: () => widget.onOpenDetails(campaign),
+                                  onToggleJoin: () async {
+                                    await service.toggleJoin(campaign.id);
+                                    if (!context.mounted) return;
+                                    final joined = service.allCampaigns
+                                        .firstWhere((c) => c.id == campaign.id)
+                                        .isJoined;
+                                    _showSnack(
+                                      joined
+                                          ? 'Joined "${campaign.title}"'
+                                          : 'Left "${campaign.title}"',
+                                    );
+                                  },
+                                ),
+                              )
+                              .toList(),
+                        ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         );
       },
+    );
+  }
+}
+
+class _EcoStreakCard extends StatelessWidget {
+  const _EcoStreakCard({required this.isDark});
+
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF163223) : AppColors.mintSurface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: isDark ? AppColors.darkBorder : AppColors.softMint,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppColors.emerald,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(
+              Icons.star_rounded,
+              color: AppColors.white,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '3-Cleanup Streak · +120 Eco Points',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.primaryDark,
+                  ),
+                ),
+                Text(
+                  'Badge unlocked: Green Guardian',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: isDark
+                        ? AppColors.darkTextSecondary
+                        : AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 10,
+              vertical: 4,
+            ),
+            decoration: BoxDecoration(
+              color: isDark ? AppColors.darkCard : AppColors.white,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: const Text(
+              'Lv. 4',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

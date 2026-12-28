@@ -39,29 +39,35 @@ class ImpactHeroCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.white.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.circle, size: 7, color: AppColors.softMint),
-                    SizedBox(width: 6),
-                    Text(
-                      'Community Impact',
-                      style: TextStyle(
-                        color: AppColors.mintSurface,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
+              Flexible(
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.white.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.circle, size: 7, color: AppColors.softMint),
+                      SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          'Community Impact',
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: AppColors.mintSurface,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               const Text(
                 'Dec 2026',
                 style: TextStyle(
@@ -73,9 +79,10 @@ class ImpactHeroCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          const Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
+          const Wrap(
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: 8,
+            runSpacing: 2,
             children: [
               Text(
                 '1,420 kg',
@@ -86,7 +93,6 @@ class ImpactHeroCard extends StatelessWidget {
                   letterSpacing: -0.5,
                 ),
               ),
-              SizedBox(width: 8),
               Text(
                 'waste cleared',
                 style: TextStyle(

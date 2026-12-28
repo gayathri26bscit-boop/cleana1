@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/responsive.dart';
 import '../../../services/campaign_service.dart';
 import '../../../shared/widgets/empty_state_view.dart';
 import 'widgets/add_task_sheet.dart';
@@ -141,174 +142,185 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(width: 6),
             ],
           ),
-          body: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 680),
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 96),
-                children: [
-                  // Campaign scope filter strip
-                  SizedBox(
-                    height: 36,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: [
-                        _ScopeChip(
-                          label: 'All Campaigns',
-                          selected: service.dashboardCampaignId == null,
-                          onTap: () => service.setDashboardCampaign(null),
-                        ),
-                        ...service.allCampaigns.map(
-                          (campaign) => Padding(
-                            padding: const EdgeInsets.only(left: 8),
-                            child: _ScopeChip(
-                              label: campaign.title,
-                              selected:
-                                  service.dashboardCampaignId == campaign.id,
-                              onTap: () =>
-                                  service.setDashboardCampaign(campaign.id),
-                            ),
+          body: ResponsiveContainer(
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(
+                context.responsivePadding,
+                14,
+                context.responsivePadding,
+                96,
+              ),
+              children: [
+                // Campaign scope filter strip
+                SizedBox(
+                  height: 36,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      _ScopeChip(
+                        label: 'All Campaigns',
+                        selected: service.dashboardCampaignId == null,
+                        onTap: () => service.setDashboardCampaign(null),
+                      ),
+                      ...service.allCampaigns.map(
+                        (campaign) => Padding(
+                          padding: const EdgeInsets.only(left: 8),
+                          child: _ScopeChip(
+                            label: campaign.title,
+                            selected:
+                                service.dashboardCampaignId == campaign.id,
+                            onTap: () =>
+                                service.setDashboardCampaign(campaign.id),
                           ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                // Responsive KPI Summary Grid (2x2 on phone/tablet, 4-across on laptop)
+                ResponsiveGrid(
+                  columns: context.gridColumns(
+                    mobile: 2,
+                    tablet: 2,
+                    desktop: 4,
+                  ),
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    MetricStatCard(
+                      label: 'Total Campaigns',
+                      value: '${service.totalCampaignsCount}',
+                      caption: service.dashboardCampaignId == null
+                          ? 'Active drives'
+                          : 'Selected drive',
+                      icon: Icons.eco_rounded,
+                      accentColor: AppColors.primary,
+                      iconBackground: AppColors.mintTint,
+                    ),
+                    MetricStatCard(
+                      label: 'Related Volunteers',
+                      value: '${service.relatedVolunteersCount}',
+                      caption: 'Joined across scope',
+                      icon: Icons.groups_rounded,
+                      accentColor: AppColors.emerald,
+                      iconBackground: AppColors.mintSurface,
+                    ),
+                    MetricStatCard(
+                      label: 'Completed Tasks',
+                      value: '${service.completedTasksCount}',
+                      caption: 'Finished & checked',
+                      icon: Icons.check_circle_rounded,
+                      accentColor: AppColors.tealAccent,
+                      iconBackground: const Color(0xFFCCFBF1),
+                    ),
+                    MetricStatCard(
+                      label: 'Pending Tasks',
+                      value: '${service.pendingTasksCount}',
+                      caption: 'Needs follow-up',
+                      icon: Icons.pending_actions_rounded,
+                      accentColor: AppColors.warningFg,
+                      iconBackground: AppColors.warningBg,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                // Completion Ring & Volunteers Bar Chart (stacked on mobile, side-by-side on tablet/laptop)
+                ResponsiveGrid(
+                  columns: context.gridColumns(
+                    mobile: 1,
+                    tablet: 2,
+                    desktop: 2,
+                  ),
+                  spacing: 14,
+                  runSpacing: 14,
+                  children: [
+                    TaskProgressCard(
+                      completedCount: service.completedTasksCount,
+                      pendingCount: service.pendingTasksCount,
+                      completionRate: service.taskCompletionRate,
+                    ),
+                    VolunteerBarChartCard(
+                      campaigns: service.dashboardCampaigns,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                // Task Checklist Header & Filter
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    Text(
+                      'Campaign Tasks',
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                    ),
+                    SegmentedButton<_TaskFilter>(
+                      showSelectedIcon: false,
+                      style: SegmentedButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        textStyle: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      segments: const [
+                        ButtonSegment(
+                          value: _TaskFilter.all,
+                          label: Text('All'),
+                        ),
+                        ButtonSegment(
+                          value: _TaskFilter.pending,
+                          label: Text('Pending'),
+                        ),
+                        ButtonSegment(
+                          value: _TaskFilter.completed,
+                          label: Text('Done'),
                         ),
                       ],
+                      selected: {_taskFilter},
+                      onSelectionChanged: (selection) {
+                        setState(() => _taskFilter = selection.first);
+                      },
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  // 2x2 KPI Summary Grid
-                  Row(
-                    children: [
-                      Expanded(
-                        child: MetricStatCard(
-                          label: 'Total Campaigns',
-                          value: '${service.totalCampaignsCount}',
-                          caption: service.dashboardCampaignId == null
-                              ? 'Active drives'
-                              : 'Selected drive',
-                          icon: Icons.eco_rounded,
-                          accentColor: AppColors.primary,
-                          iconBackground: AppColors.mintTint,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: MetricStatCard(
-                          label: 'Related Volunteers',
-                          value: '${service.relatedVolunteersCount}',
-                          caption: 'Joined across scope',
-                          icon: Icons.groups_rounded,
-                          accentColor: AppColors.emerald,
-                          iconBackground: AppColors.mintSurface,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: MetricStatCard(
-                          label: 'Completed Tasks',
-                          value: '${service.completedTasksCount}',
-                          caption: 'Finished & checked',
-                          icon: Icons.check_circle_rounded,
-                          accentColor: AppColors.tealAccent,
-                          iconBackground: const Color(0xFFCCFBF1),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: MetricStatCard(
-                          label: 'Pending Tasks',
-                          value: '${service.pendingTasksCount}',
-                          caption: 'Needs follow-up',
-                          icon: Icons.pending_actions_rounded,
-                          accentColor: AppColors.warningFg,
-                          iconBackground: AppColors.warningBg,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  // Completion Ring Card
-                  TaskProgressCard(
-                    completedCount: service.completedTasksCount,
-                    pendingCount: service.pendingTasksCount,
-                    completionRate: service.taskCompletionRate,
-                  ),
-                  const SizedBox(height: 14),
-                  // Volunteers Bar Chart
-                  VolunteerBarChartCard(
-                    campaigns: service.dashboardCampaigns,
-                  ),
-                  const SizedBox(height: 18),
-                  // Task Checklist Header & Filter
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      Text(
-                        'Campaign Tasks',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
-                      ),
-                      SegmentedButton<_TaskFilter>(
-                        showSelectedIcon: false,
-                        style: SegmentedButton.styleFrom(
-                          visualDensity: VisualDensity.compact,
-                          textStyle: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        segments: const [
-                          ButtonSegment(
-                            value: _TaskFilter.all,
-                            label: Text('All'),
-                          ),
-                          ButtonSegment(
-                            value: _TaskFilter.pending,
-                            label: Text('Pending'),
-                          ),
-                          ButtonSegment(
-                            value: _TaskFilter.completed,
-                            label: Text('Done'),
-                          ),
-                        ],
-                        selected: {_taskFilter},
-                        onSelectionChanged: (selection) {
-                          setState(() => _taskFilter = selection.first);
-                        },
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  if (visibleTasks.isEmpty)
-                    EmptyStateView(
-                      icon: Icons.task_alt_rounded,
-                      title: 'No tasks in this view',
-                      message:
-                          'Add a new task or switch filters to see all campaign items.',
-                      actionLabel: 'Add Task',
-                      onAction: _openAddTaskSheet,
-                    )
-                  else
-                    ...visibleTasks.map(
-                      (task) => Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: DashboardTaskTile(
-                          task: task,
-                          campaignTitle:
-                              service.campaignTitleById(task.campaignId),
-                          onToggle: () => service.toggleTaskCompleted(task.id),
-                        ),
-                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                if (visibleTasks.isEmpty)
+                  EmptyStateView(
+                    icon: Icons.task_alt_rounded,
+                    title: 'No tasks in this view',
+                    message:
+                        'Add a new task or switch filters to see all campaign items.',
+                    actionLabel: 'Add Task',
+                    onAction: _openAddTaskSheet,
+                  )
+                else
+                  ResponsiveGrid(
+                    columns: context.gridColumns(
+                      mobile: 1,
+                      tablet: 1,
+                      desktop: 2,
                     ),
-                ],
-              ),
+                    spacing: 12,
+                    runSpacing: 10,
+                    children: visibleTasks
+                        .map(
+                          (task) => DashboardTaskTile(
+                            task: task,
+                            campaignTitle:
+                                service.campaignTitleById(task.campaignId),
+                            onToggle: () =>
+                                service.toggleTaskCompleted(task.id),
+                          ),
+                        )
+                        .toList(),
+                  ),
+              ],
             ),
           ),
         );

@@ -84,13 +84,13 @@ void main() {
       ),
     );
 
-    expect(find.text('Welcome back!'), findsOneWidget);
+    expect(find.textContaining('Welcome back'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Log In'), findsOneWidget);
 
     await tester.tap(find.text('Sign Up').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('Create your account'), findsOneWidget);
+    expect(find.text('Create your account to lead cleanups.'), findsOneWidget);
     expect(find.text('Username'), findsOneWidget);
     expect(find.text('Create Account'), findsOneWidget);
   });

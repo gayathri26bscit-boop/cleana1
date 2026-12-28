@@ -55,27 +55,34 @@ class CampaignDetailCard extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.mintTint,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          campaign.category.label,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.mintTint,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            campaign.category.label,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.primary,
+                            ),
                           ),
                         ),
                       ),
-                      Text(
-                        'by ${campaign.hostName}',
-                        style: TextStyle(fontSize: 12, color: secondaryText),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          'by ${campaign.hostName}',
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 12, color: secondaryText),
+                        ),
                       ),
                     ],
                   ),
@@ -134,16 +141,20 @@ class CampaignDetailCard extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        '${campaign.joinedCount} / ${campaign.maxVolunteers} participating',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: isDark
-                              ? AppColors.darkTextPrimary
-                              : AppColors.primaryDark,
+                      Flexible(
+                        child: Text(
+                          '${campaign.joinedCount} / ${campaign.maxVolunteers} participating',
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: isDark
+                                ? AppColors.darkTextPrimary
+                                : AppColors.primaryDark,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 6),
                       Text(
                         '${campaign.fillPercent}% full',
                         style: TextStyle(fontSize: 12, color: secondaryText),

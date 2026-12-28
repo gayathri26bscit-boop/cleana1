@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/responsive.dart';
 import '../../../models/cleanup_campaign.dart';
 import '../../../services/campaign_service.dart';
 import '../../../shared/widgets/empty_state_view.dart';
@@ -116,138 +117,156 @@ class _CampaignListScreenState extends State<CampaignListScreen> {
               const SizedBox(width: 6),
             ],
           ),
-          body: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 680),
-              child: Column(
-                children: [
-                  // Search & category filter bar
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                    decoration: BoxDecoration(
-                      color: isDark ? AppColors.darkSurface : AppColors.white,
-                      border: Border(
-                        bottom: BorderSide(
-                          color: isDark
-                              ? AppColors.darkBorder
-                              : AppColors.borderLight,
-                        ),
+          body: ResponsiveContainer(
+            child: Column(
+              children: [
+                // Search & category filter bar
+                Container(
+                  padding: EdgeInsets.fromLTRB(
+                    context.responsivePadding,
+                    12,
+                    context.responsivePadding,
+                    12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isDark ? AppColors.darkSurface : AppColors.white,
+                    border: Border(
+                      bottom: BorderSide(
+                        color: isDark
+                            ? AppColors.darkBorder
+                            : AppColors.borderLight,
                       ),
                     ),
-                    child: Column(
-                      children: [
-                        TextField(
-                          controller: _searchController,
-                          onChanged: (value) => setState(() => _query = value),
-                          decoration: InputDecoration(
-                            hintText: 'Search campaigns by name or location...',
-                            prefixIcon:
-                                const Icon(Icons.search_rounded, size: 20),
-                            suffixIcon: _query.isEmpty
-                                ? null
-                                : IconButton(
-                                    onPressed: () {
-                                      _searchController.clear();
-                                      setState(() => _query = '');
-                                    },
-                                    icon: const Icon(Icons.close_rounded,
-                                        size: 18),
-                                  ),
-                          ),
+                  ),
+                  child: Column(
+                    children: [
+                      TextField(
+                        controller: _searchController,
+                        onChanged: (value) => setState(() => _query = value),
+                        decoration: InputDecoration(
+                          hintText: 'Search campaigns by name or location...',
+                          prefixIcon:
+                              const Icon(Icons.search_rounded, size: 20),
+                          suffixIcon: _query.isEmpty
+                              ? null
+                              : IconButton(
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    setState(() => _query = '');
+                                  },
+                                  icon:
+                                      const Icon(Icons.close_rounded, size: 18),
+                                ),
                         ),
-                        const SizedBox(height: 10),
-                        SizedBox(
-                          height: 36,
-                          child: ListView(
-                            scrollDirection: Axis.horizontal,
-                            children: [
-                              _FilterPill(
-                                label: 'All',
-                                selected: _selectedCategory == null,
-                                onTap: () =>
-                                    setState(() => _selectedCategory = null),
-                              ),
-                              ...CampaignCategory.values.map(
-                                (category) => Padding(
-                                  padding: const EdgeInsets.only(left: 8),
-                                  child: _FilterPill(
-                                    label: category.label,
-                                    selected: _selectedCategory == category,
-                                    onTap: () => setState(
-                                      () => _selectedCategory = category,
-                                    ),
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        height: 36,
+                        child: ListView(
+                          scrollDirection: Axis.horizontal,
+                          children: [
+                            _FilterPill(
+                              label: 'All',
+                              selected: _selectedCategory == null,
+                              onTap: () =>
+                                  setState(() => _selectedCategory = null),
+                            ),
+                            ...CampaignCategory.values.map(
+                              (category) => Padding(
+                                padding: const EdgeInsets.only(left: 8),
+                                child: _FilterPill(
+                                  label: category.label,
+                                  selected: _selectedCategory == category,
+                                  onTap: () => setState(
+                                    () => _selectedCategory = category,
                                   ),
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                  // Campaign card list
-                  Expanded(
-                    child: filtered.isEmpty
-                        ? ListView(
-                            padding: const EdgeInsets.all(16),
-                            children: [
-                              EmptyStateView(
-                                icon: Icons.eco_outlined,
-                                title: 'No campaigns found',
-                                message:
-                                    'Try clearing filters or start a new cleanup drive.',
-                                actionLabel: 'Clear Filters',
-                                onAction: () {
-                                  _searchController.clear();
-                                  setState(() {
-                                    _query = '';
-                                    _selectedCategory = null;
-                                  });
-                                },
-                              ),
-                            ],
-                          )
-                        : ListView.separated(
-                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-                            itemCount: filtered.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(height: 14),
-                            itemBuilder: (context, index) {
-                              final item = filtered[index];
-                              return CampaignDetailCard(
-                                campaign: item,
-                                onTap: () => widget.onOpenDetails(item),
-                                onToggleParticipate: () async {
-                                  await service.toggleJoin(item.id);
-                                  if (!mounted) return;
-                                  final joined = service.allCampaigns
-                                      .firstWhere((c) => c.id == item.id)
-                                      .isJoined;
-                                  _showSnack(
-                                    joined
-                                        ? 'You are now participating in "${item.title}"'
-                                        : 'Removed participation from "${item.title}"',
-                                  );
-                                },
-                                onToggleBookmark: () async {
-                                  await service.toggleBookmark(item.id);
-                                  if (!mounted) return;
-                                  final saved = service.allCampaigns
-                                      .firstWhere((c) => c.id == item.id)
-                                      .isBookmarked;
-                                  _showSnack(
-                                    saved
-                                        ? 'Saved to bookmarks'
-                                        : 'Removed from bookmarks',
-                                  );
-                                },
-                              );
-                            },
-                          ),
-                  ),
-                ],
-              ),
+                ),
+                // Campaign card list / responsive multi-column grid
+                Expanded(
+                  child: filtered.isEmpty
+                      ? ListView(
+                          padding: EdgeInsets.all(context.responsivePadding),
+                          children: [
+                            EmptyStateView(
+                              icon: Icons.eco_outlined,
+                              title: 'No campaigns found',
+                              message:
+                                  'Try clearing filters or start a new cleanup drive.',
+                              actionLabel: 'Clear Filters',
+                              onAction: () {
+                                _searchController.clear();
+                                setState(() {
+                                  _query = '';
+                                  _selectedCategory = null;
+                                });
+                              },
+                            ),
+                          ],
+                        )
+                      : LayoutBuilder(
+                          builder: (context, constraints) {
+                            final cols = constraints.maxWidth >= 900
+                                ? 3
+                                : constraints.maxWidth >= 560
+                                    ? 2
+                                    : 1;
+                            final pad = context.responsivePadding;
+                            final cards = filtered
+                                .map(
+                                  (item) => CampaignDetailCard(
+                                    campaign: item,
+                                    onTap: () => widget.onOpenDetails(item),
+                                    onToggleParticipate: () async {
+                                      await service.toggleJoin(item.id);
+                                      if (!mounted) return;
+                                      final joined = service.allCampaigns
+                                          .firstWhere((c) => c.id == item.id)
+                                          .isJoined;
+                                      _showSnack(
+                                        joined
+                                            ? 'You are now participating in "${item.title}"'
+                                            : 'Removed participation from "${item.title}"',
+                                      );
+                                    },
+                                    onToggleBookmark: () async {
+                                      await service.toggleBookmark(item.id);
+                                      if (!mounted) return;
+                                      final saved = service.allCampaigns
+                                          .firstWhere((c) => c.id == item.id)
+                                          .isBookmarked;
+                                      _showSnack(
+                                        saved
+                                            ? 'Saved to bookmarks'
+                                            : 'Removed from bookmarks',
+                                      );
+                                    },
+                                  ),
+                                )
+                                .toList();
+
+                            return ListView(
+                              padding: EdgeInsets.fromLTRB(pad, 16, pad, 96),
+                              children: [
+                                ResponsiveGrid(
+                                  columns: cols,
+                                  spacing: 14,
+                                  runSpacing: 14,
+                                  children: cards,
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                ),
+              ],
             ),
           ),
         );
