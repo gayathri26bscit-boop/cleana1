@@ -302,9 +302,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Profile'));
+    await tester.tap(find.text('Dashboard'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Volunteer Dashboard'));
+    await tester.tap(find.byTooltip('Volunteer Dashboard'));
     await tester.pumpAndSettle();
 
     expect(find.text('Volunteer Dashboard'), findsOneWidget);
@@ -332,12 +332,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Profile'));
+    await tester.tap(find.text('Dashboard'));
     await tester.pumpAndSettle();
-    final taskTile = find.text('Task Assignment');
-    await tester.ensureVisible(taskTile);
-    await tester.pumpAndSettle();
-    await tester.tap(taskTile);
+    await tester.tap(find.text('Assign'));
     await tester.pumpAndSettle();
 
     expect(find.text('Coordinator Console'), findsOneWidget);
@@ -577,9 +574,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Profile'));
+    await tester.tap(find.text('Dashboard'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Volunteer Dashboard'));
+    await tester.tap(find.byTooltip('Volunteer Dashboard'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Volunteer Attendance'));
     await tester.pumpAndSettle();
@@ -648,5 +645,34 @@ void main() {
     expect(find.text('What went well?'), findsOneWidget);
     expect(find.text('Experience Comments'), findsOneWidget);
     expect(find.text('4.5 / 5.0 Average Rating'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Community announcements page displays upcoming events and info',
+      (WidgetTester tester) async {
+    final s = await _buildServices(preSignIn: true);
+    await tester.pumpWidget(
+      CleanaApp(
+        authService: s.auth,
+        campaignService: s.campaigns,
+        volunteerService: s.volunteers,
+        attendanceService: s.attendance,
+        notificationService: s.notifications,
+        complaintService: s.complaints,
+        wasteService: s.waste,
+        feedbackService: s.feedback,
+        themeService: s.theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Community Announcements'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pinned Notice'), findsOneWidget);
+    expect(find.text('Weekend Cleanup Advisory'), findsOneWidget);
+    expect(find.text('Upcoming Events'), findsOneWidget);
   });
 }

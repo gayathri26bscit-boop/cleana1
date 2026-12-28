@@ -13,10 +13,12 @@ class NotificationsScreen extends StatefulWidget {
     super.key,
     required this.notificationService,
     this.onOpenCampaign,
+    this.onOpenAnnouncements,
   });
 
   final NotificationService notificationService;
   final ValueChanged<String>? onOpenCampaign;
+  final VoidCallback? onOpenAnnouncements;
 
   @override
   State<NotificationsScreen> createState() => _NotificationsScreenState();
@@ -78,6 +80,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               ),
             ),
             actions: [
+              if (widget.onOpenAnnouncements != null)
+                IconButton(
+                  tooltip: 'Community Announcements',
+                  onPressed: widget.onOpenAnnouncements,
+                  icon: const Icon(Icons.campaign_outlined),
+                ),
               if (unread > 0)
                 TextButton(
                   onPressed: service.markAllAsRead,

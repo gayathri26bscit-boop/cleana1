@@ -13,6 +13,7 @@ import '../../services/notification_service.dart';
 import '../../services/theme_service.dart';
 import '../../services/volunteer_service.dart';
 import '../../services/waste_service.dart';
+import '../announcements/community_announcements_screen.dart';
 import '../campaigns/campaign_details_screen.dart';
 import '../campaigns/campaign_list_screen.dart';
 import '../campaigns/campaign_registration_screen.dart';
@@ -147,11 +148,25 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  void _openAnnouncements() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => CommunityAnnouncementsScreen(
+          campaignService: widget.campaignService,
+          notificationService: widget.notificationService,
+          onOpenCampaign: _openCampaignDetails,
+          onOpenSchedule: _openSchedule,
+        ),
+      ),
+    );
+  }
+
   void _openNotifications() {
     Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => NotificationsScreen(
           notificationService: widget.notificationService,
+          onOpenAnnouncements: _openAnnouncements,
           onOpenCampaign: (campaignId) {
             for (final c in widget.campaignService.allCampaigns) {
               if (c.id == campaignId) {
@@ -317,6 +332,7 @@ class _AppShellState extends State<AppShell> {
                 onOpenAttendance: _openAttendance,
                 onOpenChecklist: _openChecklist,
                 onOpenFeedback: _openFeedback,
+                onOpenAnnouncements: _openAnnouncements,
               ),
             ],
           ),
@@ -381,6 +397,7 @@ class _ProfileTab extends StatelessWidget {
     required this.onOpenAttendance,
     required this.onOpenChecklist,
     required this.onOpenFeedback,
+    required this.onOpenAnnouncements,
   });
 
   final AuthService authService;
@@ -402,6 +419,7 @@ class _ProfileTab extends StatelessWidget {
   final VoidCallback onOpenAttendance;
   final VoidCallback onOpenChecklist;
   final VoidCallback onOpenFeedback;
+  final VoidCallback onOpenAnnouncements;
 
   @override
   Widget build(BuildContext context) {
@@ -457,6 +475,33 @@ class _ProfileTab extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.mintTint,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.campaign_outlined,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  title: const Text(
+                    'Community Announcements',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Upcoming events & important info',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: onOpenAnnouncements,
                 ),
               ),
               const SizedBox(height: 12),
