@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../services/campaign_service.dart';
 import '../../../shared/widgets/empty_state_view.dart';
+import '../../../shared/widgets/notification_bell_button.dart';
 import 'widgets/add_task_sheet.dart';
 import 'widgets/dashboard_task_tile.dart';
 import 'widgets/metric_stat_card.dart';
@@ -22,6 +23,9 @@ class DashboardScreen extends StatefulWidget {
     this.onOpenWasteTracking,
     this.onOpenChecklist,
     this.onOpenAdminDashboard,
+    this.onOpenNotifications,
+    this.onOpenReports,
+    this.unreadNotificationCount = 0,
   });
 
   final CampaignService campaignService;
@@ -30,6 +34,9 @@ class DashboardScreen extends StatefulWidget {
   final VoidCallback? onOpenWasteTracking;
   final VoidCallback? onOpenChecklist;
   final VoidCallback? onOpenAdminDashboard;
+  final VoidCallback? onOpenNotifications;
+  final VoidCallback? onOpenReports;
+  final int unreadNotificationCount;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -130,6 +137,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   tooltip: 'Volunteer Dashboard',
                   onPressed: widget.onOpenVolunteers,
                   icon: const Icon(Icons.groups_outlined),
+                ),
+              if (widget.onOpenReports != null)
+                IconButton(
+                  tooltip: 'Campaign Report',
+                  onPressed: widget.onOpenReports,
+                  icon: const Icon(Icons.summarize_outlined),
+                ),
+              if (widget.onOpenNotifications != null)
+                NotificationBellButton(
+                  unreadCount: widget.unreadNotificationCount,
+                  onPressed: widget.onOpenNotifications!,
                 ),
               TextButton.icon(
                 onPressed: widget.onOpenTaskAssignment ?? _openAddTaskSheet,

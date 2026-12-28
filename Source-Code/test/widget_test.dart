@@ -448,10 +448,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Notifications'));
+    await tester.tap(find.byTooltip('Notifications').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('Notifications'), findsOneWidget);
+    expect(find.text('Notifications'), findsWidgets);
     expect(
       find.text('New Campaign: Marina Beach Sunrise Drive'),
       findsOneWidget,

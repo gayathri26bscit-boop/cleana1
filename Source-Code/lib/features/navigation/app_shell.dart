@@ -69,7 +69,27 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> {
-  int _selectedIndex = 0;
+  static const int _tabHome = 0;
+  static const int _tabCampaigns = 1;
+  static const int _tabDashboard = 2;
+  static const int _tabVolunteers = 3;
+  static const int _tabNotifications = 4;
+  static const int _tabReports = 5;
+  static const int _tabProfile = 6;
+  static const List<int> _mobileTabs = [
+    _tabHome,
+    _tabCampaigns,
+    _tabDashboard,
+    _tabVolunteers,
+    _tabProfile,
+  ];
+
+  int _selectedIndex = _tabHome;
+
+  void _selectTab(int index) {
+    if (_selectedIndex == index) return;
+    setState(() => _selectedIndex = index);
+  }
 
   Future<void> _openRegistrationPage() async {
     final created = await Navigator.of(context).push<CleanupCampaign>(
@@ -302,18 +322,6 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
-  void _openVolunteerDashboard() {
-    Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => VolunteerDashboardScreen(
-          volunteerService: widget.volunteerService,
-          campaignService: widget.campaignService,
-          onOpenAttendance: _openAttendance,
-        ),
-      ),
-    );
-  }
-
   void _openCampaignProgress() {
     Navigator.of(context).push<void>(
       MaterialPageRoute(
@@ -363,10 +371,16 @@ class _AppShellState extends State<AppShell> {
               onRegisterVolunteer: _openVolunteerRegistration,
               onOpenDetails: _openCampaignDetails,
               onOpenSchedule: _openSchedule,
-              onOpenNotifications: _openNotifications,
+              onOpenNotifications: isMobile
+                  ? _openNotifications
+                  : () => _selectTab(_tabNotifications),
+              onOpenReports: isMobile
+                  ? _openCampaignReport
+                  : () => _selectTab(_tabReports),
               onReportComplaint: _openComplaintRegistration,
+              onOpenProfile: () => _selectTab(_tabProfile),
               unreadNotificationCount: unreadCount,
-              onOpenTab: (index) => setState(() => _selectedIndex = index),
+              onOpenTab: _selectTab,
             ),
             CampaignListScreen(
               campaignService: widget.campaignService,
@@ -374,14 +388,60 @@ class _AppShellState extends State<AppShell> {
               onOpenDetails: _openCampaignDetails,
               onOpenSearch: _openCampaignSearch,
               onOpenProgress: _openCampaignProgress,
+              onOpenNotifications: isMobile
+                  ? _openNotifications
+                  : () => _selectTab(_tabNotifications),
+              onOpenReports: isMobile
+                  ? _openCampaignReport
+                  : () => _selectTab(_tabReports),
+              unreadNotificationCount: unreadCount,
             ),
             DashboardScreen(
               campaignService: widget.campaignService,
-              onOpenVolunteers: _openVolunteerDashboard,
+              onOpenVolunteers: () => _selectTab(_tabVolunteers),
               onOpenTaskAssignment: _openTaskAssignment,
               onOpenWasteTracking: _openWasteTracking,
               onOpenChecklist: _openChecklist,
               onOpenAdminDashboard: _openAdminDashboard,
+              onOpenNotifications: isMobile
+                  ? _openNotifications
+                  : () => _selectTab(_tabNotifications),
+              onOpenReports: isMobile
+                  ? _openCampaignReport
+                  : () => _selectTab(_tabReports),
+              unreadNotificationCount: unreadCount,
+            ),
+            VolunteerDashboardScreen(
+              volunteerService: widget.volunteerService,
+              campaignService: widget.campaignService,
+              onOpenAttendance: _openAttendance,
+              onOpenTaskAssignment: _openTaskAssignment,
+              onOpenNotifications: isMobile
+                  ? _openNotifications
+                  : () => _selectTab(_tabNotifications),
+              onOpenReports: isMobile
+                  ? _openCampaignReport
+                  : () => _selectTab(_tabReports),
+              unreadNotificationCount: unreadCount,
+            ),
+            NotificationsScreen(
+              notificationService: widget.notificationService,
+              onOpenAnnouncements: _openAnnouncements,
+              onOpenCampaign: (campaignId) {
+                for (final c in widget.campaignService.allCampaigns) {
+                  if (c.id == campaignId) {
+                    _openCampaignDetails(c);
+                    return;
+                  }
+                }
+              },
+            ),
+            CampaignReportScreen(
+              campaignService: widget.campaignService,
+              volunteerService: widget.volunteerService,
+              complaintService: widget.complaintService,
+              wasteService: widget.wasteService,
+              feedbackService: widget.feedbackService,
             ),
             _ProfileTab(
               authService: widget.authService,
@@ -392,11 +452,13 @@ class _AppShellState extends State<AppShell> {
               wasteService: widget.wasteService,
               themeService: widget.themeService,
               onRegisterVolunteer: _openVolunteerRegistration,
-              onOpenVolunteerDashboard: _openVolunteerDashboard,
+              onOpenVolunteerDashboard: () => _selectTab(_tabVolunteers),
               onOpenTaskAssignment: _openTaskAssignment,
               onOpenSchedule: _openSchedule,
               onOpenSearch: _openCampaignSearch,
-              onOpenNotifications: _openNotifications,
+              onOpenNotifications: isMobile
+                  ? _openNotifications
+                  : () => _selectTab(_tabNotifications),
               onOpenComplaints: _openComplaintRegistration,
               onOpenWasteTracking: _openWasteTracking,
               onOpenGallery: _openGallery,
@@ -407,12 +469,16 @@ class _AppShellState extends State<AppShell> {
               onOpenProgress: _openCampaignProgress,
               onOpenRecyclingGuide: _openRecyclingGuide,
               onOpenAdminDashboard: _openAdminDashboard,
-              onOpenCampaignReport: _openCampaignReport,
+              onOpenCampaignReport: isMobile
+                  ? _openCampaignReport
+                  : () => _selectTab(_tabReports),
             ),
           ],
         );
 
         if (isMobile) {
+          final rawMobileIndex = _mobileTabs.indexOf(_selectedIndex);
+          final mobileSelectedIndex = rawMobileIndex == -1 ? 0 : rawMobileIndex;
           return Scaffold(
             body: stack,
             floatingActionButton: FloatingActionButton(
@@ -423,9 +489,9 @@ class _AppShellState extends State<AppShell> {
               child: const Icon(Icons.add_rounded),
             ),
             bottomNavigationBar: NavigationBar(
-              selectedIndex: _selectedIndex,
+              selectedIndex: mobileSelectedIndex,
               onDestinationSelected: (index) =>
-                  setState(() => _selectedIndex = index),
+                  _selectTab(_mobileTabs[index]),
               destinations: const [
                 NavigationDestination(
                   icon: Icon(Icons.home_outlined),
@@ -441,6 +507,11 @@ class _AppShellState extends State<AppShell> {
                   icon: Icon(Icons.dashboard_outlined),
                   selectedIcon: Icon(Icons.dashboard_rounded),
                   label: 'Dashboard',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.groups_outlined),
+                  selectedIcon: Icon(Icons.groups_rounded),
+                  label: 'Volunteers',
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.person_outline_rounded),
@@ -469,212 +540,266 @@ class _AppShellState extends State<AppShell> {
                       ),
                     ),
                   ),
-                  child: NavigationRail(
-                    backgroundColor: Colors.transparent,
-                    extended: isDesktop,
-                    minExtendedWidth: 232,
-                    selectedIndex: _selectedIndex,
-                    labelType: isDesktop
-                        ? NavigationRailLabelType.none
-                        : NavigationRailLabelType.all,
-                    onDestinationSelected: (index) =>
-                        setState(() => _selectedIndex = index),
-                    leading: SizedBox(
-                      width: isDesktop ? 232 : 76,
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          isDesktop ? 16 : 0,
-                          14,
-                          isDesktop ? 16 : 0,
-                          18,
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: isDesktop
-                              ? CrossAxisAlignment.stretch
-                              : CrossAxisAlignment.center,
-                          children: [
-                            if (isDesktop)
-                              const Row(
-                                children: [
-                                  CleanaLogo(
-                                    size: 38,
-                                    borderRadius: 12,
-                                    backgroundColor: AppColors.mintTint,
-                                    iconColor: AppColors.primary,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      return SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight,
+                          ),
+                          child: IntrinsicHeight(
+                            child: NavigationRail(
+                              backgroundColor: Colors.transparent,
+                              extended: isDesktop,
+                              minExtendedWidth: 232,
+                              selectedIndex: _selectedIndex,
+                              labelType: isDesktop
+                                  ? NavigationRailLabelType.none
+                                  : NavigationRailLabelType.all,
+                              onDestinationSelected: _selectTab,
+                              leading: SizedBox(
+                                width: isDesktop ? 232 : 84,
+                                child: Padding(
+                                  padding: EdgeInsets.fromLTRB(
+                                    isDesktop ? 16 : 0,
+                                    12,
+                                    isDesktop ? 16 : 0,
+                                    10,
                                   ),
-                                  SizedBox(width: 10),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          AppConstants.appName,
-                                          style: TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w900,
-                                            height: 1.0,
-                                          ),
-                                        ),
-                                        SizedBox(height: 2),
-                                        Text(
-                                          'Community Cleanup',
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            color: AppColors.textSecondary,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              )
-                            else
-                              const CleanaLogo(
-                                size: 38,
-                                borderRadius: 12,
-                                backgroundColor: AppColors.mintTint,
-                                iconColor: AppColors.primary,
-                              ),
-                            const SizedBox(height: 14),
-                            if (isDesktop)
-                              FilledButton.icon(
-                                onPressed: _openRegistrationPage,
-                                icon: const Icon(Icons.add_rounded, size: 18),
-                                label: const Text('Host Drive'),
-                              )
-                            else
-                              FloatingActionButton.small(
-                                tooltip: 'Host cleanup drive',
-                                elevation: 0,
-                                backgroundColor: AppColors.primary,
-                                foregroundColor: AppColors.white,
-                                onPressed: _openRegistrationPage,
-                                child: const Icon(Icons.add_rounded),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    trailing: Expanded(
-                      child: SizedBox(
-                        width: isDesktop ? 232 : 76,
-                        child: Align(
-                          alignment: Alignment.bottomCenter,
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(
-                              isDesktop ? 16 : 0,
-                              12,
-                              isDesktop ? 16 : 0,
-                              16,
-                            ),
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(14),
-                              onTap: () => setState(() => _selectedIndex = 3),
-                              child: isDesktop
-                                  ? Container(
-                                      padding: const EdgeInsets.all(10),
-                                      decoration: BoxDecoration(
-                                        color: isDark
-                                            ? AppColors.darkCard
-                                            : AppColors.mintSurface,
-                                        borderRadius: BorderRadius.circular(14),
-                                        border: Border.all(
-                                          color: isDark
-                                              ? AppColors.darkBorder
-                                              : AppColors.softMint,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          CircleAvatar(
-                                            radius: 17,
-                                            backgroundColor: AppColors.primary,
-                                            child: Text(
-                                              user?.initials ?? 'CL',
-                                              style: const TextStyle(
-                                                color: AppColors.white,
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w800,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment: isDesktop
+                                        ? CrossAxisAlignment.stretch
+                                        : CrossAxisAlignment.center,
+                                    children: [
+                                      if (isDesktop)
+                                        const Row(
+                                          children: [
+                                            CleanaLogo(
+                                              size: 38,
+                                              borderRadius: 12,
+                                              backgroundColor:
+                                                  AppColors.mintTint,
+                                              iconColor: AppColors.primary,
+                                            ),
+                                            SizedBox(width: 10),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    AppConstants.appName,
+                                                    style: TextStyle(
+                                                      fontSize: 16,
+                                                      fontWeight:
+                                                          FontWeight.w900,
+                                                      height: 1.0,
+                                                    ),
+                                                  ),
+                                                  SizedBox(height: 2),
+                                                  Text(
+                                                    'Community Cleanup',
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: TextStyle(
+                                                      fontSize: 11,
+                                                      color: AppColors
+                                                          .textSecondary,
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
                                             ),
+                                          ],
+                                        )
+                                      else
+                                        const CleanaLogo(
+                                          size: 36,
+                                          borderRadius: 11,
+                                          backgroundColor: AppColors.mintTint,
+                                          iconColor: AppColors.primary,
+                                        ),
+                                      const SizedBox(height: 10),
+                                      if (isDesktop)
+                                        FilledButton.icon(
+                                          onPressed: _openRegistrationPage,
+                                          icon: const Icon(
+                                            Icons.add_rounded,
+                                            size: 18,
                                           ),
-                                          const SizedBox(width: 10),
-                                          Expanded(
-                                            child: Column(
-                                              mainAxisSize: MainAxisSize.min,
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  user?.displayName ??
-                                                      'Volunteer',
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
+                                          label: const Text('Host Drive'),
+                                        )
+                                      else
+                                        FloatingActionButton.small(
+                                          tooltip: 'Host cleanup drive',
+                                          elevation: 0,
+                                          backgroundColor: AppColors.primary,
+                                          foregroundColor: AppColors.white,
+                                          onPressed: _openRegistrationPage,
+                                          child: const Icon(Icons.add_rounded),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              trailing: Expanded(
+                                child: SizedBox(
+                                  width: isDesktop ? 232 : 84,
+                                  child: Align(
+                                    alignment: Alignment.bottomCenter,
+                                    child: Padding(
+                                      padding: EdgeInsets.fromLTRB(
+                                        isDesktop ? 16 : 0,
+                                        8,
+                                        isDesktop ? 16 : 0,
+                                        12,
+                                      ),
+                                      child: InkWell(
+                                        borderRadius: BorderRadius.circular(14),
+                                        onTap: () => _selectTab(_tabProfile),
+                                        child: isDesktop
+                                            ? Container(
+                                                padding:
+                                                    const EdgeInsets.all(10),
+                                                decoration: BoxDecoration(
+                                                  color: isDark
+                                                      ? AppColors.darkCard
+                                                      : AppColors.mintSurface,
+                                                  borderRadius:
+                                                      BorderRadius.circular(14),
+                                                  border: Border.all(
+                                                    color: isDark
+                                                        ? AppColors.darkBorder
+                                                        : AppColors.softMint,
+                                                  ),
+                                                ),
+                                                child: Row(
+                                                  children: [
+                                                    CircleAvatar(
+                                                      radius: 17,
+                                                      backgroundColor:
+                                                          AppColors.primary,
+                                                      child: Text(
+                                                        user?.initials ?? 'CL',
+                                                        style: const TextStyle(
+                                                          color:
+                                                              AppColors.white,
+                                                          fontSize: 12,
+                                                          fontWeight:
+                                                              FontWeight.w800,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 10),
+                                                    Expanded(
+                                                      child: Column(
+                                                        mainAxisSize:
+                                                            MainAxisSize.min,
+                                                        crossAxisAlignment:
+                                                            CrossAxisAlignment
+                                                                .start,
+                                                        children: [
+                                                          Text(
+                                                            user?.displayName ??
+                                                                'Volunteer',
+                                                            maxLines: 1,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                            style:
+                                                                const TextStyle(
+                                                              fontSize: 12,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w800,
+                                                            ),
+                                                          ),
+                                                          Text(
+                                                            user?.email ?? '',
+                                                            maxLines: 1,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                            style:
+                                                                const TextStyle(
+                                                              fontSize: 11,
+                                                              color: AppColors
+                                                                  .textSecondary,
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              )
+                                            : CircleAvatar(
+                                                radius: 17,
+                                                backgroundColor:
+                                                    AppColors.primary,
+                                                child: Text(
+                                                  user?.initials ?? 'CL',
                                                   style: const TextStyle(
+                                                    color: AppColors.white,
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.w800,
                                                   ),
                                                 ),
-                                                Text(
-                                                  user?.email ?? '',
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: const TextStyle(
-                                                    fontSize: 11,
-                                                    color:
-                                                        AppColors.textSecondary,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    )
-                                  : CircleAvatar(
-                                      radius: 18,
-                                      backgroundColor: AppColors.primary,
-                                      child: Text(
-                                        user?.initials ?? 'CL',
-                                        style: const TextStyle(
-                                          color: AppColors.white,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w800,
-                                        ),
+                                              ),
                                       ),
                                     ),
+                                  ),
+                                ),
+                              ),
+                              destinations: [
+                                const NavigationRailDestination(
+                                  icon: Icon(Icons.home_outlined),
+                                  selectedIcon: Icon(Icons.home_rounded),
+                                  label: Text('Home'),
+                                ),
+                                const NavigationRailDestination(
+                                  icon: Icon(Icons.campaign_outlined),
+                                  selectedIcon: Icon(Icons.campaign_rounded),
+                                  label: Text('Campaigns'),
+                                ),
+                                const NavigationRailDestination(
+                                  icon: Icon(Icons.dashboard_outlined),
+                                  selectedIcon: Icon(Icons.dashboard_rounded),
+                                  label: Text('Dashboard'),
+                                ),
+                                const NavigationRailDestination(
+                                  icon: Icon(Icons.groups_outlined),
+                                  selectedIcon: Icon(Icons.groups_rounded),
+                                  label: Text('Volunteers'),
+                                ),
+                                NavigationRailDestination(
+                                  icon: _RailNotifIcon(
+                                    icon: Icons.notifications_none_rounded,
+                                    unreadCount: unreadCount,
+                                  ),
+                                  selectedIcon: _RailNotifIcon(
+                                    icon: Icons.notifications_rounded,
+                                    unreadCount: unreadCount,
+                                  ),
+                                  label: const Text('Notifications'),
+                                ),
+                                const NavigationRailDestination(
+                                  icon: Icon(Icons.summarize_outlined),
+                                  selectedIcon: Icon(Icons.summarize_rounded),
+                                  label: Text('Reports'),
+                                ),
+                                const NavigationRailDestination(
+                                  icon: Icon(Icons.person_outline_rounded),
+                                  selectedIcon: Icon(Icons.person_rounded),
+                                  label: Text('Profile'),
+                                ),
+                              ],
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                    destinations: const [
-                      NavigationRailDestination(
-                        icon: Icon(Icons.home_outlined),
-                        selectedIcon: Icon(Icons.home_rounded),
-                        label: Text('Home'),
-                      ),
-                      NavigationRailDestination(
-                        icon: Icon(Icons.campaign_outlined),
-                        selectedIcon: Icon(Icons.campaign_rounded),
-                        label: Text('Campaigns'),
-                      ),
-                      NavigationRailDestination(
-                        icon: Icon(Icons.dashboard_outlined),
-                        selectedIcon: Icon(Icons.dashboard_rounded),
-                        label: Text('Dashboard'),
-                      ),
-                      NavigationRailDestination(
-                        icon: Icon(Icons.person_outline_rounded),
-                        selectedIcon: Icon(Icons.person_rounded),
-                        label: Text('Profile'),
-                      ),
-                    ],
+                      );
+                    },
                   ),
                 ),
               ),
@@ -1007,6 +1132,46 @@ class _ProfileLinkCard extends StatelessWidget {
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: onTap,
       ),
+    );
+  }
+}
+
+class _RailNotifIcon extends StatelessWidget {
+  const _RailNotifIcon({
+    required this.icon,
+    required this.unreadCount,
+  });
+
+  final IconData icon;
+  final int unreadCount;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Icon(icon),
+        if (unreadCount > 0)
+          Positioned(
+            right: -6,
+            top: -4,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+              decoration: BoxDecoration(
+                color: AppColors.emerald,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                unreadCount > 99 ? '99+' : '$unreadCount',
+                style: const TextStyle(
+                  color: AppColors.white,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

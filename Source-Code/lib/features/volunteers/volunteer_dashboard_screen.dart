@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/responsive.dart';
 import '../../models/cleanup_task.dart';
 import '../../models/volunteer_profile.dart';
 import '../../services/campaign_service.dart';
 import '../../services/volunteer_service.dart';
 import '../../shared/widgets/empty_state_view.dart';
+import '../../shared/widgets/notification_bell_button.dart';
 import '../dashboard/widgets/add_task_sheet.dart';
 import 'volunteer_registration_screen.dart';
 import 'widgets/volunteer_card.dart';
@@ -19,11 +21,19 @@ class VolunteerDashboardScreen extends StatefulWidget {
     required this.volunteerService,
     required this.campaignService,
     this.onOpenAttendance,
+    this.onOpenTaskAssignment,
+    this.onOpenNotifications,
+    this.onOpenReports,
+    this.unreadNotificationCount = 0,
   });
 
   final VolunteerService volunteerService;
   final CampaignService campaignService;
   final VoidCallback? onOpenAttendance;
+  final VoidCallback? onOpenTaskAssignment;
+  final VoidCallback? onOpenNotifications;
+  final VoidCallback? onOpenReports;
+  final int unreadNotificationCount;
 
   @override
   State<VolunteerDashboardScreen> createState() =>
@@ -182,6 +192,23 @@ class _VolunteerDashboardScreenState extends State<VolunteerDashboardScreen> {
                   onPressed: widget.onOpenAttendance,
                   icon: const Icon(Icons.fact_check_outlined),
                 ),
+              if (widget.onOpenTaskAssignment != null)
+                IconButton(
+                  tooltip: 'Task Assignment',
+                  onPressed: widget.onOpenTaskAssignment,
+                  icon: const Icon(Icons.assignment_ind_outlined),
+                ),
+              if (widget.onOpenReports != null)
+                IconButton(
+                  tooltip: 'Campaign Report',
+                  onPressed: widget.onOpenReports,
+                  icon: const Icon(Icons.summarize_outlined),
+                ),
+              if (widget.onOpenNotifications != null)
+                NotificationBellButton(
+                  unreadCount: widget.unreadNotificationCount,
+                  onPressed: widget.onOpenNotifications!,
+                ),
               TextButton.icon(
                 onPressed: _openRegistration,
                 icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
@@ -193,15 +220,17 @@ class _VolunteerDashboardScreenState extends State<VolunteerDashboardScreen> {
               const SizedBox(width: 6),
             ],
           ),
-          body: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 680),
-              child: Column(
-                children: [
-                  // Header summary + search + filter
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          body: ResponsiveContainer(
+            child: Column(
+              children: [
+                // Header summary + search + filter
+                Container(
+                  padding: EdgeInsets.fromLTRB(
+                    context.responsivePadding,
+                    12,
+                    context.responsivePadding,
+                    12,
+                  ),
                     decoration: BoxDecoration(
                       color: isDark ? AppColors.darkSurface : AppColors.white,
                       border: Border(
@@ -319,36 +348,47 @@ class _VolunteerDashboardScreenState extends State<VolunteerDashboardScreen> {
                               ),
                             ],
                           )
-                        : ListView.separated(
-                            padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
-                            itemCount: filtered.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(height: 12),
-                            itemBuilder: (context, index) {
-                              final entry = filtered[index];
-                              final preferredId =
-                                  entry.volunteer.preferredCampaignId;
-                              return VolunteerCard(
-                                volunteer: entry.volunteer,
-                                assignedTasks: entry.tasks,
-                                campaignTitleResolver:
-                                    widget.campaignService.campaignTitleById,
-                                preferredCampaignTitle: preferredId == null
-                                    ? null
-                                    : widget.campaignService
-                                        .campaignTitleById(preferredId),
-                                onToggleTask:
-                                    widget.campaignService.toggleTaskCompleted,
-                                onAssignTask: () =>
-                                    _openAssignTaskSheet(entry.volunteer),
-                              );
-                            },
+                        : ListView(
+                            padding: EdgeInsets.fromLTRB(
+                              context.responsivePadding,
+                              14,
+                              context.responsivePadding,
+                              96,
+                            ),
+                            children: [
+                              ResponsiveGrid(
+                                columns: context.gridColumns(
+                                  mobile: 1,
+                                  tablet: 1,
+                                  desktop: 2,
+                                ),
+                                spacing: 14,
+                                runSpacing: 12,
+                                children: filtered.map((entry) {
+                                  final preferredId =
+                                      entry.volunteer.preferredCampaignId;
+                                  return VolunteerCard(
+                                    volunteer: entry.volunteer,
+                                    assignedTasks: entry.tasks,
+                                    campaignTitleResolver: widget
+                                        .campaignService.campaignTitleById,
+                                    preferredCampaignTitle: preferredId == null
+                                        ? null
+                                        : widget.campaignService
+                                            .campaignTitleById(preferredId),
+                                    onToggleTask: widget
+                                        .campaignService.toggleTaskCompleted,
+                                    onAssignTask: () =>
+                                        _openAssignTaskSheet(entry.volunteer),
+                                  );
+                                }).toList(),
+                              ),
+                            ],
                           ),
                   ),
                 ],
               ),
             ),
-          ),
         );
       },
     );

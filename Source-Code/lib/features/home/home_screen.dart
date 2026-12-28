@@ -8,6 +8,7 @@ import '../../../models/user_account.dart';
 import '../../../services/campaign_service.dart';
 import '../../../shared/widgets/cleana_logo.dart';
 import '../../../shared/widgets/empty_state_view.dart';
+import '../../../shared/widgets/notification_bell_button.dart';
 import 'widgets/campaign_list_tile.dart';
 import 'widgets/featured_campaign_card.dart';
 import 'widgets/impact_hero_card.dart';
@@ -25,7 +26,9 @@ class HomeScreen extends StatefulWidget {
     required this.onOpenTab,
     this.onOpenSchedule,
     this.onOpenNotifications,
+    this.onOpenReports,
     this.onReportComplaint,
+    this.onOpenProfile,
     this.unreadNotificationCount = 0,
   });
 
@@ -37,7 +40,9 @@ class HomeScreen extends StatefulWidget {
   final ValueChanged<int> onOpenTab;
   final VoidCallback? onOpenSchedule;
   final VoidCallback? onOpenNotifications;
+  final VoidCallback? onOpenReports;
   final VoidCallback? onReportComplaint;
+  final VoidCallback? onOpenProfile;
   final int unreadNotificationCount;
 
   @override
@@ -172,47 +177,24 @@ class _HomeScreenState extends State<HomeScreen> {
                   onPressed: widget.onOpenSchedule,
                   icon: const Icon(Icons.calendar_month_outlined),
                 ),
-              IconButton(
-                tooltip: 'Notifications',
+              if (widget.onOpenReports != null)
+                IconButton(
+                  tooltip: 'Campaign Report',
+                  onPressed: widget.onOpenReports,
+                  icon: const Icon(Icons.summarize_outlined),
+                ),
+              NotificationBellButton(
+                unreadCount: widget.unreadNotificationCount,
                 onPressed: widget.onOpenNotifications ??
                     () => _showSnack(
                           'Reminder: Marina Beach Drive starts Sun 6:30 AM',
                         ),
-                icon: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    const Icon(Icons.notifications_none_rounded),
-                    if (widget.unreadNotificationCount > 0)
-                      Positioned(
-                        right: -4,
-                        top: -4,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                            vertical: 1,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.emerald,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            '${widget.unreadNotificationCount}',
-                            style: const TextStyle(
-                              color: AppColors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
               ),
               Padding(
                 padding: const EdgeInsets.only(right: 14, left: 2),
                 child: InkWell(
                   customBorder: const CircleBorder(),
-                  onTap: () => widget.onOpenTab(3),
+                  onTap: widget.onOpenProfile ?? () => widget.onOpenTab(3),
                   child: CircleAvatar(
                     radius: 17,
                     backgroundColor: AppColors.primary,

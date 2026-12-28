@@ -5,6 +5,7 @@ import '../../../core/utils/responsive.dart';
 import '../../../models/cleanup_campaign.dart';
 import '../../../services/campaign_service.dart';
 import '../../../shared/widgets/empty_state_view.dart';
+import '../../../shared/widgets/notification_bell_button.dart';
 import 'widgets/campaign_detail_card.dart';
 
 /// Browseable list page of cleanup campaigns with images, descriptions, and participate buttons.
@@ -16,6 +17,9 @@ class CampaignListScreen extends StatefulWidget {
     required this.onOpenDetails,
     this.onOpenSearch,
     this.onOpenProgress,
+    this.onOpenNotifications,
+    this.onOpenReports,
+    this.unreadNotificationCount = 0,
   });
 
   final CampaignService campaignService;
@@ -23,6 +27,9 @@ class CampaignListScreen extends StatefulWidget {
   final ValueChanged<CleanupCampaign> onOpenDetails;
   final VoidCallback? onOpenSearch;
   final VoidCallback? onOpenProgress;
+  final VoidCallback? onOpenNotifications;
+  final VoidCallback? onOpenReports;
+  final int unreadNotificationCount;
 
   @override
   State<CampaignListScreen> createState() => _CampaignListScreenState();
@@ -105,6 +112,17 @@ class _CampaignListScreenState extends State<CampaignListScreen> {
                   tooltip: 'Search Campaigns',
                   onPressed: widget.onOpenSearch,
                   icon: const Icon(Icons.search_rounded),
+                ),
+              if (widget.onOpenReports != null)
+                IconButton(
+                  tooltip: 'Campaign Report',
+                  onPressed: widget.onOpenReports,
+                  icon: const Icon(Icons.summarize_outlined),
+                ),
+              if (widget.onOpenNotifications != null)
+                NotificationBellButton(
+                  unreadCount: widget.unreadNotificationCount,
+                  onPressed: widget.onOpenNotifications!,
                 ),
               TextButton.icon(
                 onPressed: widget.onCreateCampaign,

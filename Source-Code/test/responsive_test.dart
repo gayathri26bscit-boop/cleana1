@@ -145,4 +145,58 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+      'Laptop sidebar connects Home, Campaigns, Dashboard, Volunteers, Notifications, Reports, Profile and Log Out',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(await _buildApp());
+    await tester.pumpAndSettle();
+
+    for (final label in [
+      'Home',
+      'Campaigns',
+      'Dashboard',
+      'Volunteers',
+      'Notifications',
+      'Reports',
+      'Profile',
+    ]) {
+      expect(find.text(label), findsWidgets);
+    }
+
+    await tester.tap(find.text('Volunteers').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Volunteer Dashboard'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Notifications').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Mark all read'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Reports').first);
+    await tester.pumpAndSettle();
+    expect(find.text('EXECUTIVE SUMMARY'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Profile').first);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Log Out'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Log Out'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Welcome back to a greener neighborhood.'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
 }
