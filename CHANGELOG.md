@@ -2,6 +2,26 @@
 
 ---
 
+## [a9eb4b6] - 2026-12-28 19:54:29 IST
+
+- **Progression**: `e09d72d` --> `e6a95ed` --> `a9eb4b6`
+- **Old Commit Hash**: `e09d72d`
+- **New Commit Hash**: `a9eb4b6`
+- **Timestamp (IST)**: `2026-12-28 19:54:29 IST`
+- **Commit Message**: `feat(volunteers): add volunteer registration form and service`
+
+### Progression Summary
+Added `VolunteerProfile` and `VolunteerService` with `shared_preferences` persistence and duplicate-email validation, plus reusable name, phone, and address validators in `Validators`.
+Created `VolunteerRegistrationScreen` in `Source-Code/lib/features/volunteers/` with validated fields for full name, email address, phone number, address, and optional preferred campaign.
+Wired the screen into Home (`Squads` quick action) and Profile (`Volunteer Registration` card showing live count), verified with `flutter analyze` (0 issues) and `flutter test` (16/16 passed).
+
+### Keylogger Report
+The newest log file in `Common-Template/setup/keylogger/Windows/logs/` is `2026-12-28__19-00-03.log` (`2,826` bytes, last updated `2026-12-28 19:46:39 IST`).
+The log file grew from `0` bytes to `2,826` bytes, confirming active session logging prior to this commit (raw contents omitted from the changelog to avoid exposing any sensitive input).
+All 12 staged files in `a9eb4b6` are clean Dart source and test changes under `Source-Code/`.
+
+---
+
 ## [e09d72d] - 2026-12-28 19:46:48 IST
 
 - **Progression**: `2542953` --> `69d9a3c` --> `e09d72d`
