@@ -2,6 +2,26 @@
 
 ---
 
+## [6abe9a7] - 2026-12-28 20:15:29 IST
+
+- **Progression**: `f2eb8e3` --> `f8f55ad` --> `6abe9a7`
+- **Old Commit Hash**: `f2eb8e3`
+- **New Commit Hash**: `6abe9a7`
+- **Timestamp (IST)**: `2026-12-28 20:15:29 IST`
+- **Commit Message**: `feat(schedule): add interactive cleanup schedule calendar UI`
+
+### Progression Summary
+Added `CleanupScheduleScreen` and `MonthCalendarCard` under `Source-Code/lib/features/schedule/` with prev/next month navigation, soft mint highlights and dot markers for upcoming campaign dates, and tap-to-filter date agendas reusing `CampaignListTile`.
+Added persisted `scheduledDate` to `CleanupCampaign`, populated exact upcoming dates for the seeded drives in `CampaignService`, and passed `_selectedDate` from `CampaignRegistrationScreen` so newly created drives appear on the calendar.
+Wired navigation from `HomeScreen` (calendar icon in AppBar) and `AppShell` Profile tab (`Cleanup Schedule` card), verified cleanly with `flutter analyze` (0 issues) and `flutter test` (21/21 passed).
+
+### Keylogger Report
+The newest log file in `Common-Template/setup/keylogger/Windows/logs/` is `2026-12-28__20-02-39.log` (`0` bytes, created `2026-12-28 20:02:39 IST`).
+No captured keystrokes were present in that log file to compare against this commit.
+All 9 staged files in `6abe9a7` are clean Dart source and test changes under `Source-Code/`.
+
+---
+
 ## [f2eb8e3] - 2026-12-28 20:10:42 IST
 
 - **Progression**: `969ec92` --> `0bf5365` --> `f2eb8e3`
