@@ -2,6 +2,26 @@
 
 ---
 
+## [4db412f] - 2026-12-28 20:58:03 IST
+
+- **Progression**: `d8e24b8` --> `198d629` --> `4db412f`
+- **Old Commit Hash**: `d8e24b8`
+- **New Commit Hash**: `4db412f`
+- **Timestamp (IST)**: `2026-12-28 20:58:03 IST`
+- **Commit Message**: `feat(announcements): add community announcements page with events and info`
+
+### Progression Summary
+Added `CommunityAnnouncementsScreen` under `Source-Code/lib/features/announcements/` featuring a green Pinned Notice advisory banner, live Upcoming Events pulled from `CampaignService` (with `View Calendar` shortcut), Latest Announcements feed pulled from `NotificationService`, an inline `+ Post` sheet, and Important Information guideline cards.
+Wired navigation from both `NotificationsScreen` (megaphone icon in AppBar) and `AppShell` Profile tab (`Community Announcements` card).
+Added a widget test and stabilized 3 navigation tests via Dashboard AppBar shortcuts, passing `flutter analyze` (0 issues) and `test/widget_test.dart` (19/19 passed).
+
+### Keylogger Report
+The newest log file in `Common-Template/setup/keylogger/Windows/logs/` is `2026-12-28__20-02-39.log` (`0` bytes, created `2026-12-28 20:02:39 IST`).
+No captured keystrokes were present in that log file to compare against this commit.
+All 4 staged files in `4db412f` are clean Dart source and test changes under `Source-Code/`.
+
+---
+
 ## [d8e24b8] - 2026-12-28 20:51:48 IST
 
 - **Progression**: `a366402` --> `40598d6` --> `d8e24b8`
