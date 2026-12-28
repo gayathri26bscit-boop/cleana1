@@ -1,0 +1,30 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'app.dart';
+import 'services/auth_service.dart';
+import 'services/campaign_service.dart';
+import 'services/storage_service.dart';
+import 'services/theme_service.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final storage = await SharedPreferencesStorageService.init();
+  final authService = AuthService(storage);
+  final campaignService = CampaignService(storage);
+  final themeService = ThemeService(storage);
+
+  await Future.wait([
+    authService.load(),
+    campaignService.load(),
+    themeService.load(),
+  ]);
+
+  runApp(
+    CleanaApp(
+      authService: authService,
+      campaignService: campaignService,
+      themeService: themeService,
+    ),
+  );
+}

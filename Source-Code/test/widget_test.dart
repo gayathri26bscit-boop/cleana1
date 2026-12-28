@@ -1,0 +1,66 @@
+import 'package:cleana/app.dart';
+import 'package:cleana/services/auth_service.dart';
+import 'package:cleana/services/campaign_service.dart';
+import 'package:cleana/services/storage_service.dart';
+import 'package:cleana/services/theme_service.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+Future<({AuthService auth, CampaignService campaigns, ThemeService theme})>
+    _buildServices({bool preSignIn = false}) async {
+  final storage = InMemoryStorageService();
+  final auth = AuthService(storage);
+  final campaigns = CampaignService(storage);
+  final theme = ThemeService(storage);
+  await Future.wait([auth.load(), campaigns.load(), theme.load()]);
+  if (preSignIn) {
+    await auth.signUp(
+      username: 'gayathri_green',
+      email: 'gayathri@example.com',
+      password: 'Password1!',
+    );
+  }
+  return (auth: auth, campaigns: campaigns, theme: theme);
+}
+
+void main() {
+  testWidgets('Auth screen toggles between Log In and Sign Up forms',
+      (WidgetTester tester) async {
+    final s = await _buildServices();
+    await tester.pumpWidget(
+      CleanaApp(
+        authService: s.auth,
+        campaignService: s.campaigns,
+        themeService: s.theme,
+      ),
+    );
+
+    expect(find.text('Welcome back!'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Log In'), findsOneWidget);
+
+    await tester.tap(find.text('Sign Up').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Create your account'), findsOneWidget);
+    expect(find.text('Username'), findsOneWidget);
+    expect(find.text('Create Account'), findsOneWidget);
+  });
+
+  testWidgets('Home screen renders impact hero and campaigns when signed in',
+      (WidgetTester tester) async {
+    final s = await _buildServices(preSignIn: true);
+    await tester.pumpWidget(
+      CleanaApp(
+        authService: s.auth,
+        campaignService: s.campaigns,
+        themeService: s.theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Community Impact'), findsOneWidget);
+    expect(find.text('1,420 kg'), findsOneWidget);
+    expect(find.text('Marina Beach Sunrise Drive'), findsOneWidget);
+    expect(find.text('Join Drive'), findsOneWidget);
+  });
+}
