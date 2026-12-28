@@ -485,4 +485,34 @@ void main() {
     expect(find.text('Waste Breakdown by Type'), findsOneWidget);
     expect(find.text('1220 kg'), findsOneWidget);
   });
+
+  testWidgets('Before & after gallery displays comparison cards and labels',
+      (WidgetTester tester) async {
+    final s = await _buildServices(preSignIn: true);
+    await tester.pumpWidget(
+      CleanaApp(
+        authService: s.auth,
+        campaignService: s.campaigns,
+        volunteerService: s.volunteers,
+        notificationService: s.notifications,
+        complaintService: s.complaints,
+        wasteService: s.waste,
+        themeService: s.theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Dashboard'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Waste Tracking'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Before & After Gallery'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Before & After Gallery'), findsOneWidget);
+    expect(find.text('BEFORE'), findsWidgets);
+    expect(find.text('AFTER'), findsWidgets);
+    expect(find.text('Marina Beach South Stretch'), findsOneWidget);
+    expect(find.text('4 Completed Drives'), findsOneWidget);
+  });
 }

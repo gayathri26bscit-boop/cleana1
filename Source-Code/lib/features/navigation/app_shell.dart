@@ -17,6 +17,7 @@ import '../campaigns/campaign_registration_screen.dart';
 import '../campaigns/campaign_search_screen.dart';
 import '../complaints/complaint_registration_screen.dart';
 import '../dashboard/dashboard_screen.dart';
+import '../gallery/before_after_gallery_screen.dart';
 import '../home/home_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../schedule/cleanup_schedule_screen.dart';
@@ -97,12 +98,21 @@ class _AppShellState extends State<AppShell> {
       );
   }
 
+  void _openGallery() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => const BeforeAfterGalleryScreen(),
+      ),
+    );
+  }
+
   void _openWasteTracking() {
     Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => WasteTrackingScreen(
           wasteService: widget.wasteService,
           campaignService: widget.campaignService,
+          onOpenGallery: _openGallery,
         ),
       ),
     );
@@ -258,6 +268,7 @@ class _AppShellState extends State<AppShell> {
                 onOpenNotifications: _openNotifications,
                 onOpenComplaints: _openComplaintRegistration,
                 onOpenWasteTracking: _openWasteTracking,
+                onOpenGallery: _openGallery,
               ),
             ],
           ),
@@ -318,6 +329,7 @@ class _ProfileTab extends StatelessWidget {
     required this.onOpenComplaints,
     required this.wasteService,
     required this.onOpenWasteTracking,
+    required this.onOpenGallery,
   });
 
   final AuthService authService;
@@ -335,6 +347,7 @@ class _ProfileTab extends StatelessWidget {
   final VoidCallback onOpenNotifications;
   final VoidCallback onOpenComplaints;
   final VoidCallback onOpenWasteTracking;
+  final VoidCallback onOpenGallery;
 
   @override
   Widget build(BuildContext context) {
@@ -610,6 +623,33 @@ class _ProfileTab extends StatelessWidget {
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: onOpenWasteTracking,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.mintTint,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.compare_rounded,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  title: const Text(
+                    'Before & After Gallery',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'View completed cleanup transformations',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: onOpenGallery,
                 ),
               ),
               const SizedBox(height: 12),
