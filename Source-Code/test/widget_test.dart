@@ -706,4 +706,35 @@ void main() {
     expect(find.text('Waste Collected'), findsWidgets);
     expect(find.textContaining('%'), findsWidgets);
   });
+
+  testWidgets('Recycling awareness page displays segregation bins & guide',
+      (WidgetTester tester) async {
+    final s = await _buildServices(preSignIn: true);
+    await tester.pumpWidget(
+      CleanaApp(
+        authService: s.auth,
+        campaignService: s.campaigns,
+        volunteerService: s.volunteers,
+        attendanceService: s.attendance,
+        notificationService: s.notifications,
+        complaintService: s.complaints,
+        wasteService: s.waste,
+        feedbackService: s.feedback,
+        themeService: s.theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Dashboard'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Waste Tracking'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Recycling Guide'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Recycling Awareness'), findsOneWidget);
+    expect(find.text('Sort Right for a Cleaner City'), findsOneWidget);
+    expect(find.text('Waste Segregation Bins'), findsOneWidget);
+    expect(find.text('Wet / Organic Waste'), findsOneWidget);
+  });
 }

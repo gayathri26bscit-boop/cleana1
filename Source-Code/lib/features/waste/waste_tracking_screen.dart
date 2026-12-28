@@ -13,11 +13,13 @@ class WasteTrackingScreen extends StatelessWidget {
     required this.wasteService,
     required this.campaignService,
     this.onOpenGallery,
+    this.onOpenRecyclingGuide,
   });
 
   final WasteService wasteService;
   final CampaignService campaignService;
   final VoidCallback? onOpenGallery;
+  final VoidCallback? onOpenRecyclingGuide;
 
   Future<void> _openLogSheet(BuildContext context) {
     final campaigns = campaignService.allCampaigns;
@@ -248,6 +250,12 @@ class WasteTrackingScreen extends StatelessWidget {
               ),
             ),
             actions: [
+              if (onOpenRecyclingGuide != null)
+                IconButton(
+                  tooltip: 'Recycling Guide',
+                  onPressed: onOpenRecyclingGuide,
+                  icon: const Icon(Icons.menu_book_rounded),
+                ),
               if (onOpenGallery != null)
                 IconButton(
                   tooltip: 'Before & After Gallery',

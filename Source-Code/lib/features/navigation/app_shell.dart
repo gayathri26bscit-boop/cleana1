@@ -25,6 +25,7 @@ import '../feedback/volunteer_feedback_screen.dart';
 import '../gallery/before_after_gallery_screen.dart';
 import '../home/home_screen.dart';
 import '../notifications/notifications_screen.dart';
+import '../recycling/recycling_awareness_screen.dart';
 import '../schedule/cleanup_schedule_screen.dart';
 import '../tasks/cleanup_checklist_screen.dart';
 import '../tasks/task_assignment_screen.dart';
@@ -117,6 +118,14 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  void _openRecyclingGuide() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => const RecyclingAwarenessScreen(),
+      ),
+    );
+  }
+
   void _openWasteTracking() {
     Navigator.of(context).push<void>(
       MaterialPageRoute(
@@ -124,6 +133,7 @@ class _AppShellState extends State<AppShell> {
           wasteService: widget.wasteService,
           campaignService: widget.campaignService,
           onOpenGallery: _openGallery,
+          onOpenRecyclingGuide: _openRecyclingGuide,
         ),
       ),
     );
@@ -348,6 +358,7 @@ class _AppShellState extends State<AppShell> {
                 onOpenFeedback: _openFeedback,
                 onOpenAnnouncements: _openAnnouncements,
                 onOpenProgress: _openCampaignProgress,
+                onOpenRecyclingGuide: _openRecyclingGuide,
               ),
             ],
           ),
@@ -414,6 +425,7 @@ class _ProfileTab extends StatelessWidget {
     required this.onOpenFeedback,
     required this.onOpenAnnouncements,
     required this.onOpenProgress,
+    required this.onOpenRecyclingGuide,
   });
 
   final AuthService authService;
@@ -437,6 +449,7 @@ class _ProfileTab extends StatelessWidget {
   final VoidCallback onOpenFeedback;
   final VoidCallback onOpenAnnouncements;
   final VoidCallback onOpenProgress;
+  final VoidCallback onOpenRecyclingGuide;
 
   @override
   Widget build(BuildContext context) {
@@ -492,6 +505,33 @@ class _ProfileTab extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.mintTint,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.menu_book_rounded,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  title: const Text(
+                    'Recycling Awareness',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Waste segregation bins & sorting tips',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: onOpenRecyclingGuide,
                 ),
               ),
               const SizedBox(height: 12),
