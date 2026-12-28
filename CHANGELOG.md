@@ -2,6 +2,26 @@
 
 ---
 
+## [5f1a7f1] - 2026-12-28 20:43:46 IST
+
+- **Progression**: `ae653b6` --> `cbea51e` --> `5f1a7f1`
+- **Old Commit Hash**: `ae653b6`
+- **New Commit Hash**: `5f1a7f1`
+- **Timestamp (IST)**: `2026-12-28 20:43:46 IST`
+- **Commit Message**: `feat(attendance): add volunteer attendance page with present/absent tracking`
+
+### Progression Summary
+Added `AttendanceService` and `AttendanceStatus` (`present`, `absent`, `unmarked`) with `shared_preferences` persistence, bulk actions (`markAll`), status counters, and seeded attendance for `Marina Beach Sunrise Drive`.
+Created `VolunteerAttendanceScreen` under `Source-Code/lib/features/volunteers/` featuring a campaign selector dropdown, live Present/Absent/Unmarked counters, All Present/Reset actions, filter pills, and per-volunteer Present/Absent toggle buttons.
+Wired navigation from both `VolunteerDashboardScreen` (checklist icon in AppBar) and `AppShell` Profile tab, passing `flutter analyze` (0 issues), `attendance_service_test.dart` (1/1 passed), and `widget_test.dart` (16/16 passed).
+
+### Keylogger Report
+The newest log file in `Common-Template/setup/keylogger/Windows/logs/` is `2026-12-28__20-02-39.log` (`0` bytes, created `2026-12-28 20:02:39 IST`).
+No captured keystrokes were present in that log file to compare against this commit.
+All 9 staged files in `5f1a7f1` are clean Dart source and test changes under `Source-Code/`.
+
+---
+
 ## [ae653b6] - 2026-12-28 20:39:33 IST
 
 - **Progression**: `babe5b9` --> `0bcfb48` --> `ae653b6`
